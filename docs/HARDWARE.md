@@ -149,5 +149,6 @@ TEST 2 answered the card, its size, the video's speed and the sums. What is left
 2. Does a real episode, made with the converter, look and sound right? TEST 2, or build 4.
 3. How much speed does a NES game leave over? TEST 2, or build 4b. The Game Boy is tight by the sums, so it is tried on the XL before its player is built.
 4. Do secure sites answer? TEST 2 with Wi-Fi on. Its lines come after the ones in the photo. Needed by build 5.
-5. Which font is nicer on the real screen, ours or Ostie Works'? TEST 2's looks, with Y. Needed by build 1.
-6. Six windows at 60, big files written with their room set aside, and the memory it all takes: build 1.
+5. Which font is nicer on the real screen for window titles? Build 1's download has the Ostie Works ones, with OW Sys 16 for titles.
+6. Six windows at 60, and big files written with their room set aside: the Speed app in build 1 measures both and keeps the numbers in `3ds/3ds-desktop/speed.txt`.
+7. Does HOME and back, the lid, and the crash page work on the console? Neither the PC nor the emulator can show that.

@@ -1,0 +1,32 @@
+open Notebook
+open Notebook
+open Notebook
+open Notebook
+open Settings
+open Speed
+open Notebook
+open Notebook
+windows 8
+shot eight
+open Notebook
+asking 1
+shot ninth
+press DOWN
+press A
+windows 8
+pause
+wait 0
+resume
+wait 20
+shot after-pause
+full 1
+type this can't be saved
+key 267
+wait 10
+shot card-full
+full 0
+battery 9
+wait 100
+shot battery
+battery 4
+wait 100

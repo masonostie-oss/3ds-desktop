@@ -1,0 +1,45 @@
+open Settings
+to 220 78
+press A
+shot theme-ostie
+to 276 78
+press A
+shot theme-night
+to 334 78
+press A
+shot theme-mono
+to 160 78
+press A
+to 240 122
+press A
+shot wall-hills
+press A
+press A
+shot wall-squares
+press A
+to 60 66
+press A
+shot set-sound
+to 60 87
+press A
+shot set-depth
+to 220 148
+press A
+shot touch-pad
+to 180 148
+press A
+to 60 108
+press A
+shot set-buttons
+to 60 129
+press A
+shot set-card
+to 60 150
+press A
+shot set-about
+wait 200
+file /3ds/3ds-desktop/settings.txt
+# 3D: the front window comes forward
+slider 100
+wait 3
+shot three-d

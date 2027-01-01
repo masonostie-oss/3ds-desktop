@@ -1,6 +1,6 @@
 # Build plan
 
-Version 4, 2027-01-01, after TEST 1 ran on the real XL and with HOME as the goal. Goes with [DESIGN.md](DESIGN.md), [HARDWARE.md](HARDWARE.md) and [HOME-MENU.md](HOME-MENU.md).
+Version 5, 2027-01-01, with build 1 written. Goes with [DESIGN.md](DESIGN.md), [HARDWARE.md](HARDWARE.md) and [HOME-MENU.md](HOME-MENU.md).
 
 **The story in five lines:** a desktop under 20 MB, as an ordinary program (build 1). A bare test of the HOME Menu's place, on Mason's word (1H). Drives, Notebook, Arcade, Theater and the consoles (2 to 4b). The move to HOME's place if the test passed (4c). PopPol and Code, then 1.0.
 
@@ -19,10 +19,10 @@ C, like DSi Desktop and Voxel X, split the way Voxel X is: a core that knows no 
 
 | Path | Holds | May use |
 |---|---|---|
-| `core/` | Drawing calls, windows, menus, the deck, questions, files, settings, messages, jobs | Standard C only |
+| `core/` | Drawing calls, windows, menus, the deck, questions, files, settings, messages, jobs | Standard C, and zlib for pictures and zip |
 | `apps/` | One file for each app, ending in its `App` | `core/` |
 | `poppol/` | Words, actions, memory, lookups, stories, adventure | `core/` |
-| `plat/3ds/` | Screens (citro2d), input, sound, network, starting games. One file each for running as a program and, later, as the HOME Menu | libctru |
+| `plat/3ds/` | Screens (citro2d), input, sound, network, starting games. One file each for running as a program (`program.c`) and, later, as the HOME Menu | libctru |
 | `plat/pc/` | The same calls for the PC test, drawing into a picture | Standard C |
 | `big/` | The programs that run on their own: `player`, `nes`, `gb`, `adventure`. Each ends up as its own `.3dsx` | `core/` drawing and files, `plat/3ds/`, `parts/` |
 | `parts/` | FFmpeg, QuickNES and Walnut-CGB, fetched at fixed versions by a script. Ignored by git. Only `big/` may use them | |
@@ -104,20 +104,21 @@ its start, opens that shelf on that item, and removes it. When it is missing, th
 with its app, its file, its place and size, and how far it was scrolled. Unsaved text comes from the backups `run` has just written, and still counts as unsaved. At its start the desktop uses the list only if `back.txt` is there too, and removes both before it opens anything.
 So switching off in the middle of a film still gives a fresh desktop, and a window that crashes can't come back forever. A file that is gone is skipped.
 
-**Where it runs** is hidden behind six calls in `plat.h`, with one file each for the program, the HOME Menu's place and the PC test: `begin`, `pause`, `resume`, `sleep`, `low_battery`, `end`.
+**Where it runs** is hidden behind six calls in `plat.h`, which the place we run in makes to the desktop: `desk_begin`, `desk_pause`, `desk_resume`, `desk_sleep`, `desk_low_battery`, `desk_end`. There is one file for each place: the program, the PC test, and later the HOME Menu's.
 
 ## How it runs
 
 - **Six windows at 60.** A frame has 16.7 ms. TEST 2 drew six full windows fresh, letter by letter, for each eye: 5.8 ms to plan and 14.9 to draw, one after the other, 20.7 in all. So 46 a second. The way under it, in this order:
-  1. **Draw a window once, into a picture of its own,** and again only when something in it changed. Both eyes use the same picture, moved a little sideways, so even six changed windows cost half: about 10 ms. Typing in one costs about 2 (one twelfth of 20.7), and the other five nothing.
-  2. **A frame only puts pictures together:** the wallpaper, a shadow and a picture for each window, the menu bar, the pointer. A few dozen boxes instead of almost six thousand. How long that takes isn't measured; build 1 shows it.
+  1. **Draw a window once, into a picture of its own,** and again only when something in it changed. Both eyes use the same picture, moved a little sideways. Typing in one window redraws one, and the other five cost nothing.
+  2. **A frame only puts pictures together:** the wallpaper, a shadow and a picture for each window, the menu bar, the pointer. A few dozen boxes instead of almost six thousand. The Speed app shows how long that takes, and its Six windows test measures it on the XL.
   3. **At most two windows are redrawn in one frame,** the front one first. A new theme changes all eight, and then they follow within four frames, which nobody sees.
   4. **What is covered isn't drawn,** neither into its picture nor onto the screen.
-  5. **Apps do their thinking while the GPU draws,** not before it.
+  5. **Apps do their thinking while the GPU draws,** not before it. In build 1 that includes drawing the windows: the processor does it, in ordinary memory, while the GPU is still busy with the frame before. In the emulator two full windows take it about 2.5 ms.
   6. Nothing moving means nothing drawn, which saves the battery.
 
   If that still isn't 60, the 3D depth of windows goes off while one is being dragged. Settings, About can show the speed, so a slow build is seen at once.
-- **Picture memory:** the GPU can only draw into its own 6 MB, and in the HOME Menu's place a paused game may own most of that. So only the screens and **one** drawing board of 256 KB (512 x 256 dots in 16-bit colour) live there, about 0.8 MB. A finished window is copied from the board to ordinary memory, which the GPU reads just as well: eight windows are 2 MB at most, inside "Screens and drawing" below. The same in both places, so nothing changes at the move.
+- **Picture memory:** the GPU can only draw into its own 6 MB, and in the HOME Menu's place a paused game may own most of that. So only the three screens live there, 0.5 MB. The core draws a window on a board in ordinary memory, and the GPU's copier turns that into a picture, in ordinary memory too, which the GPU reads just as well. There are four boards of 256 KB: two for this frame, and two that may still be being copied. Eight windows are 2 MB at most, inside "Screens and drawing" below. The same in both places, so nothing changes at the move.
+  The plan was to let the GPU draw the windows. The processor turned out simpler: no second way of drawing, nothing of ours in the GPU's memory but the screens, and the PC test draws exactly the same dots.
 - **Writing to the card: one door.** All writing goes through a single call in `plat.h`, and nothing else may open a file to write. TEST 2: a growing file gets 0.02 to 0.34 MB a second, one with its room set aside 4.56.
 
 ```c
@@ -159,16 +160,16 @@ In the HOME Menu's place the processors are shared out differently. 1H measures 
 |---|---|
 | Film player, NES, Game Boy, PopPol adventure with the story model | 60 MB, in two halves of about 30: ordinary, and screen and sound (measured, TEST 1) |
 
-The parts of the core are a plan, not a measurement. Build 1 measures them. Something that would go over its limit gets a clear "no room" message.
+Build 1 asks the system for 14.2 MB and can't get more: 0.6 for the program, 6.5 for screens, pictures and sounds, 7 for everything else, and a little for threads. With one window open it used 3.2 of the 13.5 (emulator). On the PC, random presses with up to eight windows never needed more than 2.6 MB beside the screens. So there are almost 6 MB for the apps to come. Something that would go over its limit gets a clear "no room" message.
 
 ## The builds
 
 | Build | What you get | Done when |
 |---|---|---|
 | **0. Test app** | TEST 1: the new look and the numbers. **Done.** TEST 2: the new video player, a NES game, the card again. **Done** | The TEST 2 report from the XL is in HARDWARE.md: it is |
-| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, the plain page after two bad starts, the one door for writing, PC test. First of all a bare frame with six windows and the speed on screen, before anything is built on it. Built to the rules in HOME-MENU.md: under 20 MB, paused at any moment | Two windows side by side feel good, six open ones in 3D stay at 60 while you type in one and drag another, a screenshot is saved without a hitch, a 20 MB file is written at 3 MB a second or more, ten minutes of random input with random pauses on the PC finds nothing, and the memory it really uses is in the table above |
+| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, the plain page after two bad starts, the one door for writing, PC test. First of all a bare frame with six windows and the speed on screen, before anything is built on it. Built to the rules in HOME-MENU.md: under 20 MB, paused at any moment | **Written.** It runs on the PC and in the emulator. Open until the XL says so: two windows side by side feel good, six open ones in 3D stay at 60 while you type in one and drag another, a screenshot is saved without a hitch, a 20 MB file is written at 3 MB a second or more, ten minutes of random input with random pauses on the PC finds nothing, and the memory it really uses is in the table above |
 | **1H. HOME test** | One bare screen in the HOME Menu's place: start a game, HOME back, go on, close, lid, power. It also measures the memory, the picture memory, the processors and the sound there. Only when Mason says so | It does all of that twenty times in a row on the XL, and the way back was tried first |
-| **2. Drives and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
+| **2. Drives and Notebook** | Drives, and Notebook grown up from build 1's small one (32 KB, no finding words yet), Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
 | **3. Arcade** | `run` and the way back, shelves with one icon file, 3DS titles, DS games, homebrew and the emulators you have, the switch in Settings for starting at power-on | One of each starts, and homebrew ends back in the desktop |
 | **4. Theater** | The shelf with shows, films and 3D films, the player from TEST 2 as the first big program, and the windows coming back after it. Then picture and sound are dialled in on the XL with Mason | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
 | **4b. Built-in consoles** | NES, then Game Boy and Color, each a program of its own, with saves and moments | An evening of one game, lid shut and opened, with the save still there |
@@ -209,4 +210,5 @@ The Convert tab is work for the Studio X project, and can happen any time before
 
 - Build with devkitPro's `devkitpro/devkitarm` image plus libctru 2.7.1 or newer (the image had 2.7.0 on 2027-01-01). See [hwtest/README.md](../hwtest/README.md).
 - Azahar runs the result without a 3DS, and can act as an old XL. Don't trust its speed.
-- The mockups are drawn by `mockups/src/`. Its `px.py` and `ui.py` already hold every size and colour, so build 1 can start as a translation of them.
+- The mockups are drawn by `mockups/src/`. `core/draw.c` and the rest are a translation of its `px.py` and `ui.py`, and `tools/pack.py` turns its letters and icons into C. Change an icon there and both change.
+- Every change goes through [the PC test](../tools/pc-test/README.md) first. Add a visit for what you build.

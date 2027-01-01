@@ -1,0 +1,24 @@
+# The desktop, its windows and every tab
+wait 20
+shot desktop
+tap 27 220
+windows 1
+front New note
+type Packing for Saturday||- charger|- the DSi|- snacks
+shot notebook
+press SELECT
+shot notebook-app
+tap 200 10
+shot spaces
+tap 280 10
+shot poppol
+open Speed
+shot speed
+open Settings
+shot settings
+hold X
+wait 40
+release X
+shot open-windows
+tap 265 218
+still 30
