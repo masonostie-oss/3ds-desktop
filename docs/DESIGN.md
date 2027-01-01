@@ -32,3 +32,13 @@ Fixed window sizes; WAV and BMP only; no "Open with"; open windows not restored;
 ## Open questions and next steps
 1. Feedback on the keyboard mockup.
 2. Test on hardware: screens, 3D, input, memory, video.
+
+## Decided later on 2026-12-31
+- **Spaces keeps its name** (not "Apps"). It is its own thing: shortcuts sorted by most used, with pinning as in DSi Desktop (pinned stay first; apps and Arcade games). It may gain more functions later.
+
+## PopPol on 3DS (Claude's proposal, not yet agreed)
+- Same character as DSi, as a pocket version: on-device brain and editable facts file first, so he works offline.
+- Bigger brain if hardware tests allow; he still won't chat like a large model.
+- Can act across the OS (find files, change settings, set alarms, chain steps), asking before he does anything.
+- Remembers you, with memory kept in plain files on the SD card.
+- Optional link to the home PopPol over Wi-Fi when reachable.
