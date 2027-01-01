@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>3DS Desktop mockups</title>
+<style>
+:root{--z:2}
+body{margin:0;background:#f4f1e8;color:#1f2024;font:16px/1.5 system-ui,sans-serif}
+header,section{max-width:calc(400px*var(--z));margin:0 auto;padding:24px 16px}
+h1{font-size:28px;line-height:1.2;margin:0 0 8px}
+h2{font-size:20px;margin:0 0 4px}
+p{margin:0 0 14px;max-width:62ch}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+nav a{color:#1f2024;background:#fbfbf8;border:1px solid #1f2024;border-radius:6px;padding:4px 10px;text-decoration:none;font-size:14px}
+button{font:inherit;font-size:14px;background:#f5c518;border:1px solid #1f2024;border-radius:6px;padding:4px 12px}
+section{border-top:1px solid #d3d3cc;scroll-margin-top:8px}
+.ds{background:#18191d;border-radius:10px;padding:calc(6px*var(--z));text-align:center}
+.ds img{display:block;margin:0 auto;height:auto;image-rendering:pixelated}
+.ds .t{width:100%}
+.ds .b{width:80%;margin-top:calc(8px*var(--z))}
+.one .ds .t{width:400px}.one .ds .b{width:320px}
+.one .ds{overflow:auto}
+</style>
+</head>
+<body>
+<header>
+<h1>3DS Desktop mockups</h1>
+<p>Drawn dot for dot at the real sizes: 400 x 240 on top, 320 x 240 below. Nothing here is running code yet, and every file, game and page name is made up.</p>
+<button id="size" type="button">Show at real size</button>
+<nav>
+<!--NAV-->
+</nav>
+</header>
+<!--SCREENS-->
+<script>
+document.getElementById('size').onclick=function(){
+  var on=document.body.classList.toggle('one');
+  this.textContent=on?'Show big':'Show at real size';
+};
+</script>
+</body>
+</html>

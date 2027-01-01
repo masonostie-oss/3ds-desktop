@@ -1,8 +1,25 @@
 # 3DS Desktop (OWL 3DS)
 
-A proper little OS for an original (not New) 3DS XL that is already modded. The follow-up to
-[dsi-desktop](https://github.com/masonostie-oss/dsi-desktop). Status: planning and mockups, no code yet.
+A proper little OS for an original (not New) 3DS XL that is already modded: windows, files, notes,
+games, video, a code editor, the web and PopPol, across two screens. The follow-up to
+[DSi Desktop](https://github.com/masonostie-oss/dsi-desktop).
 
-Start here: [docs/DESIGN.md](docs/DESIGN.md) and [docs/PLAN.md](docs/PLAN.md), then [docs/CHAT.md](docs/CHAT.md) for the full conversation.
-Mockups are in [mockups/](mockups/). They are `.dc.html` sources from a Claude Design canvas, so they
-are layout references and may not render fully when opened on their own.
+**Status:** designed and planned, with one small test app. The desktop itself isn't built yet.
+
+![DSi Desktop beside the 3DS Desktop mockup](mockups/screens/00-next-to-dsi-desktop.png)
+
+*DSi Desktop 1.2 on the left, the 3DS Desktop mockup on the right. Both are drawn dot for dot, and a dot is nearly the same size on both consoles.*
+
+## Where to look
+
+| Path | What it is |
+|---|---|
+| [docs/DESIGN.md](docs/DESIGN.md) | What it is, how it looks, how every part behaves |
+| [docs/PLAN.md](docs/PLAN.md) | How the code is laid out, and what to build in which order |
+| [docs/HARDWARE.md](docs/HARDWARE.md) | What the 3DS can do: checked, wrong before, and still to measure |
+| [docs/CHAT.md](docs/CHAT.md) | The conversation it all came from, word for word |
+| [mockups/](mockups/) | 16 mockups. Open `mockups/index.html`, or look in `mockups/screens/` |
+| [hwtest/](hwtest/) | The test app for the real 3DS |
+
+New here, or another AI picking this up? Read DESIGN first, then PLAN. In DESIGN, **Decided** means
+Mason said it. Everything else is a proposal that stands until he says otherwise.
