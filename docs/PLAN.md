@@ -1,6 +1,6 @@
 # Build plan
 
-Version 2, 2027-01-01. Goes with [DESIGN.md](DESIGN.md) and [HARDWARE.md](HARDWARE.md).
+Version 3, 2027-01-01, after TEST 1 ran on the real XL. Goes with [DESIGN.md](DESIGN.md) and [HARDWARE.md](HARDWARE.md).
 
 ## Rules for every build
 
@@ -21,6 +21,8 @@ C, like DSi Desktop and Voxel X, split the way Voxel X is: a core that knows no 
 | `poppol/` | Words, actions, memory, lookups, stories, adventure | `core/` |
 | `plat/3ds/` | Screens (citro2d), input, sound, network, starting games | libctru |
 | `plat/pc/` | The same calls for the PC test, drawing into a picture | Standard C |
+| `emu/` | One thin file for each built-in console, the same few calls: load, run one frame, save | `core/` |
+| `parts/` | FFmpeg and QuickNES, fetched at fixed versions by a script. Ignored by git | |
 | `assets/` | Font, icons, sounds, PopPol's texts | |
 | `tools/` | Packing assets, the PC test, story checker | Python |
 | `hwtest/` | The hardware test, kept as its own small app | |
@@ -55,7 +57,8 @@ typedef struct App {
     u32 memory;                         // the most it may use; the system says no early
 
     const Menu   *menus;                // the menu bar while it is in front
-    const Button *pad;                  // up to five on the Pad tab
+    const Button *buttons;              // up to five on the App tab
+    void (*about)(void *me, About *out);    // what the App tab says of the thing you chose
     const Key    *keys;                 // up to eight above the keyboard
     const Action *actions;              // what PopPol may do with it
 
@@ -75,8 +78,18 @@ use the same list of actions. Write an action once and it works in all three.
 
 ## How it runs
 
-- **Drawing:** the GPU draws from one icon and letter sheet. The screen is only drawn again when something changed, which saves the battery. Draw twice only while the 3D slider is up.
-- **Turns, not threads:** copying, zipping and emptying the Trash do a small step each frame. That was enough on the DSi and it can't tangle. Real threads are for three things only: video, sound and the network.
+- **Drawing:** the GPU draws from one icon and letter sheet. Each window is drawn once into a picture of its own, and again only when it changed. A frame then puts those pictures together, which is a handful of boxes instead of thousands of letters, for two eyes as for one. TEST 1 drew six full windows fresh for both eyes at 44 a second, so this step is needed and not a nicety. Nothing moving means nothing drawn, which saves the battery.
+- **Picture memory:** six windows at 400 x 222 in 16-bit colour are about 1 MB. Fine.
+- **Turns, and few threads:** copying, zipping and emptying the Trash do a small step each frame. Real threads are for four things only:
+
+| Thread | Processor | Why |
+|---|---|---|
+| The screen and the apps | 1 | |
+| Unpacking video | 1, whenever the screen has nothing to do | It works a few pictures ahead |
+| Sound | 2, up to 80% | It must never wait for a picture, a save or a window |
+| Saving and the network | 1, last in line | Writing to the card is slow, and a save may not freeze the pointer |
+
+- **Safe saving:** write `.new`, flush, remove the old one, rename. Look for leftovers when a folder opens. The PC test stops it at every step and checks that one whole copy is always there.
 - **Memory, planned for 64 MB:**
 
 | Use | At most |
@@ -84,28 +97,29 @@ use the same list of actions. Write an action once and it works in all three.
 | Program, icons, letters | 6 MB |
 | Screens and drawing | 8 MB |
 | Windows and open files | 12 MB |
-| Front app (a video, a web page, a picture) | 16 MB |
+| Front app (a video, a NES game, a web page, a picture) | 16 MB |
 | PopPol, with room for a 15 MB story model | 18 MB |
 | Kept free | 4 MB |
 
-The story model and a playing video never run together. An app that would go over its limit gets a clear "no room" message.
+The 64 MB come in two halves of about 30: ordinary memory, and memory for screen and sound. Windows, pictures and sound sit in the second. The story model and a playing video never run together. An app that would go over its limit gets a clear "no room" message.
 
 ## The builds
 
 | Build | What you get | Done when |
 |---|---|---|
-| **0. Test app** | The new look on the real screens, and the numbers | The report from the XL is in HARDWARE.md |
-| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, Pad and Spaces, questions, Settings, themes, screenshots, PC test | Two windows side by side feel good, and ten minutes of random input on the PC finds nothing |
-| **2. Files and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
-| **3. Arcade** | Shelves, starting 3DS titles, homebrew and DS games | One of each starts, and the desktop comes back |
-| **4. Theater** | The shelf and the player | A 20-minute video plays through without losing its sound |
+| **0. Test app** | TEST 1: the new look and the numbers. **Done.** TEST 2: the new video player, a NES game, the card again | The TEST 2 report from the XL is in HARDWARE.md |
+| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, PC test | Two windows side by side feel good, six open ones in 3D stay at 60, and ten minutes of random input on the PC finds nothing |
+| **2. Drives and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
+| **3. Arcade** | Shelves, 3DS titles, DS games, homebrew and the emulators you have, starting at power-on | One of each starts, and the desktop comes back |
+| **4. Theater** | Shows, films, 3D films and the player from TEST 2 | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
+| **4b. Built-in consoles** | NES, then Game Boy and Color, with saves and moments | An evening of one game, lid shut and opened, with the save still there |
 | **5. PopPol** | Actions, follow-ups, his memory, tips, Wikipedia, then search with a key | "find my notes about the XL", "zip them", "send it to the DSi" works |
 | **6. Code** | The Lua editor and output | A small game can be written and run on the XL |
-| **1.0** | The six apps, polished, with an installing guide | Mason says ship it |
+| **1.0** | The six apps, polished, with an installing guide and the Ostie Works fonts in the download | Mason says ship it |
 | **7. Link and Web** | DSi files, the curated list, pages with pictures | A note goes to the DSi and back |
-| **8. The rest** | Listen, Paint, Time, Calculator, Voice Memos, Camera, autoboot switch, updates | |
+| **8. The rest** | Listen, Paint, Time, Calculator, Voice Memos, Camera, a switch in Settings for starting at power-on, updates | |
 | **9. PopPol adventure** | Chapter one, then all three with the final boss | One short world can be finished |
-| **10. Story model** | Only if build 0 says it is fast enough | It tells a better story than the hand-written ones |
+| **10. Story model** | The XL can do about 7 pieces of a word a second at best, so it comes last | It tells a better story than the hand-written ones |
 
 Arcade comes before Theater because it is the smaller risk and makes the desktop useful every day.
 The Convert tab is work for the Studio X project, and can happen any time before build 4.
@@ -114,11 +128,14 @@ The Convert tab is work for the Studio X project, and can happen any time before
 
 | Risk | How we find out | What then |
 |---|---|---|
-| Video is too slow with pl_mpeg | Build 0 | The four steps in HARDWARE.md, the last being FFmpeg under the LGPL |
-| Small text is hard to read in 3D | Build 0 | 3D only for the pointer and wallpaper, or off |
+| The new video player is slower on the XL than the sums say | TEST 2 | Smaller pictures for 3D first, then 20 pictures a second. Flat video has three times what it needs |
+| The card stays this slow to write | TEST 2 | Small notes are fine either way. Bigger saves set their room aside, and show a bar. A newer card is the other answer |
+| Cutting the power between removing the old file and renaming the new one | Build 2 | The leftover `.new` is found and put back. The PC test tries exactly that |
+| An emulator of someone else's changes how it is started | Build 3 | Each one is a few lines in a text file: where it is, and whether it takes a game's name |
+| A part under the LGPL is used wrongly | Before 1.0 | Fixed versions, a script that fetches them, notices in THIRD-PARTY.md, no changes hidden |
 | HOME, then another game, ends us without warning | Build 2 | The backup on HOME. Tested by doing exactly that |
 | Starting DS games through TWiLight changes its settings | Build 3 | Change four lines only, keep a copy, put the run-by-itself line back at the next start |
-| An autoboot gone wrong | Build 8 | Off by default, and the way back is shown before it is switched on |
+| Starting at power-on goes wrong | Build 3 | Off by default, and the way back is shown before it is switched on |
 | PopPol does the wrong thing | Build 5 | He asks first, and every action he may do alone can be undone |
 | Someone else's key ends up in the repo | Always | Keys are only read from the card, and the PC test fails if one is in the code |
 

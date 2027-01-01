@@ -12,7 +12,9 @@ sys.path.insert(0, HERE)
 from PIL import Image  # noqa: E402
 from screens import SCREENS  # noqa: E402
 
-OUT = os.path.join(HERE, '..', 'screens')
+# A folder after the command puts everything there instead, for drawings that stay out of the repo.
+ROOT = os.path.abspath(sys.argv[1]) if len(sys.argv) > 1 else os.path.join(HERE, '..')
+OUT = os.path.join(ROOT, 'screens')
 
 
 def png(im):
@@ -30,11 +32,8 @@ def pair(t, b, k=2, gap=8):
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    only = set(sys.argv[1:])
     cards, nav = [], []
     for i, (name, title, note, fn) in enumerate(SCREENS, 1):
-        if only and name not in only:
-            continue
         t, b = fn()
         assert t.im.size == (400, 240) and b.im.size == (320, 240)
         for part, s in (('top', t), ('bottom', b)):
@@ -45,8 +44,6 @@ def main():
         cards.append(f'<section id="{name}"><h2>{html.escape(title)}</h2><p>{html.escape(note)}</p>'
                      f'<div class="ds"><img class="t" src="{src[0]}" width="400" height="240" alt="{html.escape(title)}, top screen">'
                      f'<img class="b" src="{src[1]}" width="320" height="240" alt="{html.escape(title)}, bottom screen"></div></section>')
-    if only:
-        return
     dsi = os.path.join(HERE, 'dsi-desktop-1.2.png')
     if os.path.exists(dsi):       # one dot is nearly the same size on both consoles
         new = Image.open(os.path.join(OUT, '01-desktop.png')).convert('RGB')
@@ -57,7 +54,7 @@ def main():
         open(os.path.join(OUT, '00-next-to-dsi-desktop.png'), 'wb').write(png(im))
     page = open(os.path.join(HERE, 'page.html'), encoding='utf8').read()
     page = page.replace('<!--NAV-->', '\n'.join(nav)).replace('<!--SCREENS-->', '\n'.join(cards))
-    open(os.path.join(HERE, '..', 'index.html'), 'w', encoding='utf8').write(page)
+    open(os.path.join(ROOT, 'index.html'), 'w', encoding='utf8').write(page)
     print(len(SCREENS), 'mockups')
 
 

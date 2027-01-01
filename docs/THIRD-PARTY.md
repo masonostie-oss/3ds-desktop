@@ -10,7 +10,9 @@
 | zlib | Packing and unpacking | zlib |
 | curl 8.4.0 | Fetching web pages | curl |
 | Mbed TLS 2.28.8 | Secure connections | Apache 2.0 (chosen from Apache 2.0 or GPL 2.0 or later) |
-| pl_mpeg | Unpacking video and its sound. Its source is in `hwtest/source/` | MIT |
+| FFmpeg n7.1.3, only its AVI, MPEG-4 and MP3 parts | Unpacking video and its sound | LGPL 2.1 or later |
+| QuickNES, commit 44676f4 | Playing NES games | LGPL 2.1 or later, with Mitsutaka Okazaki's emu2413 under its own free terms |
+| Ostie Works fonts, only in downloads that say so | One set of the mockups | **Not MIT.** Ostie Works keeps all rights. They aren't in this repo |
 | Mozilla's certificates | Checking that a secure site is the real one. A separate file, `hwtest/romfs/cacert.pem`, unchanged | [MPL 2.0](https://www.mozilla.org/MPL/2.0/) |
 | newlib | The C library | BSD style, see [its notices](https://sourceware.org/newlib/COPYING.NEWLIB) |
 | libgcc | Small helpers the compiler adds | GPL 3 with the [GCC Runtime Library Exception](https://www.gnu.org/licenses/gcc-exception-3.1.html), which puts no terms on the app |
@@ -138,31 +140,18 @@ be used in advertising or otherwise to promote the sale, use or other dealings
 in this Software without prior written authorization of the copyright holder.
 ```
 
-## pl_mpeg
+## FFmpeg and QuickNES
 
-```
-MIT License
+This software uses code of [FFmpeg](https://ffmpeg.org) licensed under the LGPL 2.1, and of
+[QuickNES](https://github.com/libretro/QuickNES_Core), copyright (C) 2004-2006 Shay Green and others, licensed under the LGPL 2.1 or later.
+The licence is in [LGPL-2.1.txt](LGPL-2.1.txt). Neither is changed, and neither is in this repo:
+`hwtest/tools/parts.sh` fetches the exact versions and builds them, with the exact settings we used. To use your own
+version instead, change it there and run `make`.
 
-Copyright (c) Dominic Szablewski - https://phoboslab.org
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
-```
+QuickNES holds emu2413, copyright (C) Mitsutaka Okazaki 2001: "Permission is granted to anyone to use this software for any
+purpose, including commercial applications. To alter this software and redistribute it freely, if the origin of this software is
+not misrepresented." One small file around it, `Nes_Vrc7.c`, carries no notice of its own; it has been part of QuickNES since its
+LGPL days.
 
 ## Mbed TLS
 

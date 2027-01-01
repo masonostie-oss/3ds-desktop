@@ -3,3 +3,5 @@ build/
 *.smdh
 *.3dsx
 __pycache__/
+parts/
+romfs/kit.bin

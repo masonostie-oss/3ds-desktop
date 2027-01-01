@@ -27,3 +27,8 @@ void text_c(Canvas c, int cx, int y, const char *s, u16 col, int bold, int sc);
 void button(Canvas c, int x, int y, int w, int h, const char *label, u16 fill);
 void window(Canvas c, int x, int y, int w, int h, const char *title, int front);
 void pointer(Canvas c, int x, int y);
+
+// A citro2d screen target that hands the screen 16-bit colour, like the rest of this app.
+#define SCREEN_565(t, screen, side) C3D_RenderTargetSetOutput(t, screen, side, GX_TRANSFER_FLIP_VERT(0) | GX_TRANSFER_OUT_TILED(0) \
+    | GX_TRANSFER_RAW_COPY(0) | GX_TRANSFER_IN_FORMAT(GX_TRANSFER_FMT_RGBA8) | GX_TRANSFER_OUT_FORMAT(GX_TRANSFER_FMT_RGB565) \
+    | GX_TRANSFER_SCALING(GX_TRANSFER_SCALE_NO))
