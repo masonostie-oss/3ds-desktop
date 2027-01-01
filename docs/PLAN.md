@@ -109,7 +109,7 @@ The 64 MB come in two halves of about 30: ordinary memory, and memory for screen
 |---|---|---|
 | **0. Test app** | TEST 1: the new look and the numbers. **Done.** TEST 2: the new video player, a NES game, the card again | The TEST 2 report from the XL is in HARDWARE.md |
 | **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, PC test | Two windows side by side feel good, six open ones in 3D stay at 60, and ten minutes of random input on the PC finds nothing |
-| **2. Files and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
+| **2. Drives and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
 | **3. Arcade** | Shelves, 3DS titles, DS games, homebrew and the emulators you have, starting at power-on | One of each starts, and the desktop comes back |
 | **4. Theater** | Shows, films, 3D films and the player from TEST 2 | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
 | **4b. Built-in consoles** | NES, then Game Boy and Color, with saves and moments | An evening of one game, lid shut and opened, with the save still there |

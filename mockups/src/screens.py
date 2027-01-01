@@ -34,7 +34,7 @@ def sidebar(s, x, y, h, on, w=74):
         s.text(x + 20, yy + 5, t, 'hiink' if sel else 'ink')
 
 
-def files_window(s, x, y, w, h, front=True, on='Videos', pick=None, title='Files'):
+def files_window(s, x, y, w, h, front=True, on='Videos', pick=None, title='Drives'):
     ix, iy, iw, ih = window(s, x, y, w, h, title, front)
     fh = 15
     s.push(ix, iy, iw, ih)
@@ -98,7 +98,7 @@ def film_thumb(kind=None):
 
 def desk_scene(theme):
     s = top(theme)
-    menubar(s, 'Files')
+    menubar(s, 'Drives')
     icons.trash(s, 356, 184)
     label(s, 368, 211, 'Trash')
     icons.folder(s, 296, 184)
@@ -109,7 +109,7 @@ def desk_scene(theme):
     b = deck('App', theme)
     actions(b, [('Back', ''), ('New folder', ''), ('Copy', ''), ('Zip', ''), ('Open', 'main')])
     panel(b, hint=HINT, title='intro.avi', art=film_thumb(), lines=[('Kind', 'Video, 400 x 224'), ('Length', '1 minute'), ('Size', '6 MB'), ('Opens in', 'Theater')])
-    dock(b, ('Files', 'Notebook'), 'Files')
+    dock(b, ('Drives', 'Notebook'), 'Drives')
     return s, b
 
 
@@ -139,7 +139,7 @@ def s2():
 def s3():
     s = top(wall='hills')
     menubar(s, 'Desktop')
-    for i, (k, t) in enumerate((('files', 'Files'), ('notebook', 'Notebook'), ('listen', 'Listen'), ('web', 'Web'))):
+    for i, (k, t) in enumerate((('files', 'Drives'), ('notebook', 'Notebook'), ('listen', 'Listen'), ('web', 'Web'))):
         getattr(icons, k)(s, 20, 30 + i * 46)
         label(s, 32, 57 + i * 46, t)
     for i, (k, t) in enumerate((('arcade', 'Arcade'), ('theater', 'Theater'), ('link', 'Link'), ('trash', 'Trash'))):
@@ -153,7 +153,7 @@ def s3():
     b = deck('Spaces')
     b.text(8, 30, 'Pinned first, then most used', 'dim')
     b.text(312, 30, 'Hold a tile to pin', 'dim', align='r')
-    tiles = [('files', 'Files', 1), ('theater', 'Theater', 1), ('moon', 'Moon Miner', 1), ('notebook', 'Notebook', 0),
+    tiles = [('files', 'Drives', 1), ('theater', 'Theater', 1), ('moon', 'Moon Miner', 1), ('notebook', 'Notebook', 0),
              ('arcade', 'Arcade', 0), ('poppol', 'PopPol', 0), ('web', 'Web', 0), ('code', 'Code', 0),
              ('page', 'XL ideas.txt', 0), ('listen', 'Listen', 0), ('paint', 'Paint', 0), ('settings', 'Settings', 0)]
     for i, (k, t, p) in enumerate(tiles):
@@ -179,7 +179,7 @@ def s4():
     note_window(s, 200, 18, 200, 222, t, caret=True, title='trip.txt')
     b = deck('App')
     b.text(160, 33, 'Open windows', align='c', bold=True)
-    wins = [('Notebook', 'notebook', 'trip.txt', 1), ('Files', 'files', 'Documents', 0), ('Listen', 'listen', 'Playing', 0),
+    wins = [('Notebook', 'notebook', 'trip.txt', 1), ('Drives', 'files', 'Documents', 0), ('Listen', 'listen', 'Playing', 0),
             ('Code', 'code', 'dice.lua', 0), ('PopPol', 'poppol', 'Chat', 0), ('Web', 'web', 'Weather', 0)]
     for i, (n, k, d, on) in enumerate(wins):
         x, y = 4 + (i % 3) * 105, 48 + (i // 3) * 74
@@ -253,7 +253,7 @@ def s6():
     s = top()
     s.rect(0, 0, 400, 240, 'paper')
     menubar(s, 'Arcade', ('File', 'View', 'Special'))
-    for i, t in enumerate(('All', '3DS', 'DS', 'NES', 'SNES', 'Game Boy', 'More')):
+    for i, t in enumerate(('All', '3DS', 'DS', 'GBA', 'NES', 'Game Boy', 'More')):
         a, w = i * 400 // 7, 400 // 7 + 1
         on = i == 0
         s.rect(a, 18, w, 18, 'hi' if on else 'bar')
@@ -657,7 +657,7 @@ def s13():
     b = deck('App')
     actions(b, [('Back', ''), ('Good places', ''), ('Keep', ''), ('Bigger text', ''), ('Open', 'main')])
     panel(b, hint='D-pad: next link    R + Circle Pad: scroll', title='Wikipedia', lines=[('Goes to', 'en.wikipedia.org'), ('Works', 'very well here, with pictures'), ('Last time', 'yesterday, the page about owls'), ('Secure', 'yes, straight from the 3DS')])
-    dock(b, ('Web', 'Files'), 'Web')
+    dock(b, ('Web', 'Drives'), 'Web')
     return s, b
 
 
@@ -699,7 +699,7 @@ def s14():
     icons.link(b, 14, 152)
     b.text(50, 146, 'Bring things over', bold=True)
     b.para(50, 159, "Copy the DSi's notes, pinned Spaces and what PopPol knows about you. Nothing is removed there.", 258, lh=10)
-    dock(b, ('Files',), None)
+    dock(b, ('Drives',), None)
     return s, b
 
 

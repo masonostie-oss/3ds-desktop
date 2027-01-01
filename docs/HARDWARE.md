@@ -84,8 +84,7 @@ What this is not: H.264 and H.265 stay too slow on an old XL, so a file from a p
 | Game Boy and Color, Walnut-CGB | 110 | about 80 | MIT |
 
 Others were read about, not tried: the makers of [emus3ds](https://github.com/bubble2k16/emus3ds) say their NES runs almost every game at full speed on an old
-3DS, and their Mega Drive and PC Engine are tuned for it. [snes9x for 3DS](https://github.com/matbo87/snes9x_3ds), still worked on in late 2026, says most SNES games run well
-on an old 3DS and that Super FX and SA-1 games struggle. Its licence allows no selling, so it stays a program of its own.
+3DS, and their Mega Drive and PC Engine are tuned for it.
 **On a real XL:** TEST 2 plays NES games from `sd:/roms/nes` and shows the speed left over.
 
 ## A tiny brain
@@ -110,7 +109,7 @@ memory. Good enough to try last, and not something to lean on: PopPol's hand-wri
 ## Starting things
 
 - **The desktop at power-on, step by step.** Copy the desktop to `sd:/boot.3dsx` (keep the old Homebrew Menu as `sd:/3ds/homebrew-menu.3dsx`). In `sd:/luma/config.ini` change `autoboot_mode = off` to `autoboot_mode = 3ds`. That is all.
-  - **The way back:** put the card in a PC and write `off` again, or take our `boot.3dsx` away and put the old one back. That line isn't in Luma's own start-up menu, so it does need the PC. Nothing on the console itself is changed.
+  - **The way back:** hold SELECT while switching on, and set **Hbmenu autoboot** to Off in Luma's own menu (Luma 13.5). No PC needed. An earlier version of this page said otherwise, and was wrong. With the card in a PC, writing `off` again does the same. Nothing on the console itself is changed.
   - Leave `autoboot_3ds_use_ns = 0`. Then the HOME Menu starts first and hands over, so the HOME button keeps working. With 1, and more memory switched on, Luma's own notes say the HOME Menu would crash ([its settings file](https://3ds.hacks.guide/assets/config.ini)).
   - Checked in Luma's code and settings; **on a real XL:** how it feels, and how long it takes.
 - **Coming back:** the same part of Luma opens `sd:/boot.3dsx` whenever a homebrew program ends. So if the desktop is that file, homebrew ends in the desktop. Read in the code; build 3 tries it.

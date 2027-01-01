@@ -20,7 +20,9 @@ The rest is a proposal, filled in so that building can start, and any of it can 
 - It should feel a little connected to DSi Desktop.
 - **After TEST 1:** the Circle Pad moves the pointer. The touch pad stays as an option, at speed 2. 3D depth 1 with the slider all the way up is the normal, and Settings offers the others.
 - Theater holds a season of a show, heavily shrunk, and a film or two, in 3D where there is one, with room left for games. The card is 32 or 64 GB.
-- Arcade plays older consoles too: NES, SNES and whatever the old XL runs easily.
+- Arcade plays older consoles too. NES and Game Boy are built in. No SNES.
+- The HOME button should open our desktop too, so taking the HOME Menu's place is the goal. Until then it starts at power-on.
+- The file manager is called Drives.
 - The Ostie Works look: its corners and its OW Pixel UI 8 font.
 - Less interested in: streaming from Navidrome, 3D photos.
 
@@ -100,18 +102,18 @@ gradients, no see-through. See [the mockups](../mockups/).
 
 ## Apps
 
-Version 1 is the first six, as proposed in the chat. Names follow DSi Desktop unless a mockup Mason liked says otherwise.
+Version 1 is the first six, as proposed in the chat. The file manager is **Drives**, as on the DSi (Mason, 2027-01-01). Other names follow DSi Desktop unless a mockup Mason liked says otherwise.
 
 | App | Version 1 does | Later |
 |---|---|---|
-| **Files** | Folders with a sidebar, grid and list, copy, move, rename, undo, Trash with Put back, search by name, Get info, Open with, zip and unzip | Search inside notes |
+| **Drives** | Folders with a sidebar, grid and list, copy, move, rename, undo, Trash with Put back, search by name, Get info, Open with, zip and unzip | Search inside notes |
 | **Notebook** | Text up to 1 MB, several notes open at once, find, undo, word count, backup against crashes | Simple headings and bold |
-| **Arcade** | 3DS titles, DS and DSi games through TWiLight Menu++, GBA through the same, NES and Game Boy inside the desktop, SNES and others through their own emulators, homebrew. Shelves, favourites, per-game options | Play time, more consoles |
+| **Arcade** | 3DS titles, DS and DSi games through TWiLight Menu++, GBA through the same, NES and Game Boy inside the desktop, others through their own emulators, homebrew. Shelves, favourites, per-game options | Play time, more consoles |
 | **Theater** | Shows with seasons, films, 3D films, carry on where you stopped, the next episode by itself, captions, 10 seconds back and forward, screens that dim | Listening with the lid shut |
 | **PopPol** | Everything under PopPol below, up to web answers | Adventure, story model |
 | **Code** | A Lua editor that runs what you write, with an output window and errors that name the line | Small windows and drawing from Lua |
 | **Settings, Trash, Spaces** | Part of the system, needed from the first build | |
-| Web | The curated list, pages with pictures, bookmarks, search | Downloads into Files |
+| Web | The curated list, pages with pictures, bookmarks, search | Downloads into Drives |
 | Listen | WAV, MP3 and OGG from the card, goes on with the lid shut | |
 | Paint, Time, Calculator, Voice Memos, Camera | As on the DSi | Layers in Paint |
 | Link | Files to and from DSi Desktop | Files to and from a PC |
@@ -146,11 +148,12 @@ So the backup in rule 3 is also written the moment HOME is pressed or the lid is
 
 | | How it starts | Good | Not so good |
 |---|---|---|---|
-| **1. At power-on** (recommended) | The desktop is `sd:/boot.3dsx`, and Luma3DS starts it when the console comes on | It is simply there, like a PC. HOME still opens the HOME Menu. Homebrew and 3DS-made emulators come back to the desktop when they end | One line in Luma's settings. Undoing it needs the card in a PC |
+| **1. At power-on** (for now) | The desktop is `sd:/boot.3dsx`, and Luma3DS starts it when the console comes on | It is simply there, like a PC. HOME still opens the HOME Menu. Homebrew and 3DS-made emulators come back to the desktop when they end | HOME opens Nintendo's menu, not our desktop |
 | **2. From the Homebrew app** | The same file, opened by pressing Homebrew on the HOME Menu | Nothing to change. The best way to try it first | One more press |
 | **3. An icon of its own** | Installed as an app (`.cia`) | Its own icon and banner on the HOME Menu | Each update must be installed again, it needs an extra tool to build, and ending a game doesn't bring it back |
 
-So: start with 2, move to 1 when you like it. Both are the same file, and the old Homebrew Menu stays one click away
+**The goal is a fourth way: HOME itself opens our desktop**, because it has taken the HOME Menu's place. How and when is being worked out, and nothing on the console
+changes before Mason says so. Until then: start with 2, move to 1 when you like it. Both are the same file, and the old Homebrew Menu stays one click away
 inside Arcade. 3 can come later as a small icon that only opens the desktop. The exact steps and the way back are in HARDWARE.md.
 
 - **After a game:** the built-in consoles and homebrew come back to the desktop by themselves (for homebrew that is read in Luma's code, and build 3 proves it). A 3DS game or a DS game ends on the HOME Menu, or with a restart, and with way 1 a restart brings the desktop back.
@@ -214,17 +217,16 @@ doesn't. Either way the game sits on a shelf and one press plays it.
 |---|---|---|
 | **NES** | Built in, with QuickNES | 6 times the speed it needs in the emulator. LGPL, so it stays a separate part, and our code stays MIT |
 | **Game Boy, Game Boy Color** | Built in, with Walnut-CGB | MIT. Close to twice the speed it needs |
-| **SNES** | Start [snes9x for 3DS](https://github.com/matbo87/snes9x_3ds) | Runs most games well on an old 3DS, slower ones with extra chips struggle. Its licence forbids selling, so it can never be inside an MIT program |
 | **Mega Drive, Master System, Game Gear** | Start PicoDrive, from [emus3ds](https://github.com/bubble2k16/emus3ds) | Tuned for the old 3DS. CD games are slower |
 | **PC Engine** | Start TemperPCE, from the same | About full speed |
 | **Game Boy Advance** | Through TWiLight Menu++, as planned | The DS side of the console does this better than any emulator on the 3DS side |
 | **DS, DSi** | TWiLight Menu++ | The real thing |
+| SNES | Left out | Mason's choice. Its good emulator can't go inside an MIT program |
 | PlayStation, N64 | Left out | Too slow on an old XL |
 
 - Built-in consoles save by themselves, keep up to six moments with a picture, and go straight back to Arcade.
-- snes9x can't be told which game to open, so it opens on its own list. Asking its makers for that, or offering the change, is a good later step.
-- Games are your own files, in `roms/nes`, `roms/gb`, `roms/snes` and so on. Arcade ships with none, and links to none.
-- The screen is real size by default. Stretched is a choice. 
+- Games are your own files, in `roms/nes`, `roms/gb` and so on. Arcade ships with none, and links to none.
+- The screen is real size by default. Stretched is a choice.
 
 ## Ideas from others
 
@@ -283,7 +285,6 @@ He won't talk freely like a big model. He should feel smart by understanding you
 | Certificates list | MPL 2.0 | Stays a separate file |
 | FFmpeg, only its MPEG-4 and MP3 parts | LGPL 2.1 or later | Not in the repo. A script fetches and builds it at a fixed version. Say so, and let people swap it: our source is open, so they can |
 | QuickNES | LGPL 2.1 or later | The same. Fixed at the last version where that is clear for every file, before newer parts without a notice came in |
-| snes9x for 3DS | No selling allowed | **Not inside.** Arcade starts it if you installed it |
 | The existing 3DS video player | GPLv3 | **Not used** |
 | libmad (MP3) | GPL | **Not used**; FFmpeg has its own |
 | Ostie Works fonts | All rights reserved | Only in downloads we build, never in this repo. About says: "The Ostie Works fonts in this program aren't under MIT." |

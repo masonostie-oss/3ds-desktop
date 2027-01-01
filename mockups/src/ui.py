@@ -157,7 +157,7 @@ def actions(s, items, y=29, h=28):
         button(s, 4 + i * (w + 4), y, w, h, t, k)
 
 
-DOCK = (('files', 'Files'), ('notebook', 'Notebook'), ('arcade', 'Arcade'), ('theater', 'Theater'), ('web', 'Web'), ('code', 'Code'))
+DOCK = (('files', 'Drives'), ('notebook', 'Notebook'), ('arcade', 'Arcade'), ('theater', 'Theater'), ('web', 'Web'), ('code', 'Code'))
 
 
 def dock(s, open_=(), front=None, y=194):
