@@ -1,7 +1,7 @@
-# Other people's code inside the test app
+# Other people's code inside the desktop and the test app
 
-3DS Desktop's own work is MIT licensed (see [LICENSE](../LICENSE)). The finished `3ds-desktop-test.3dsx`, built from
-[hwtest/](../hwtest/), also holds parts of these. They come with [devkitPro](https://github.com/devkitPro) unless it says otherwise.
+3DS Desktop's own work is MIT licensed (see [LICENSE](../LICENSE)). The finished `3ds-desktop.3dsx` also holds parts of **libctru, citro2d, citro3d, zlib, newlib and libgcc**, and nothing else from this list.
+The test app, `3ds-desktop-test.3dsx`, built from [hwtest/](../hwtest/), holds parts of all of these. They come with [devkitPro](https://github.com/devkitPro) unless it says otherwise.
 
 | Part | What it does here | Licence |
 |---|---|---|

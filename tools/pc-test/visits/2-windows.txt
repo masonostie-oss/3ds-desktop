@@ -1,0 +1,29 @@
+# Moving, filling, halves, sizes, the order of windows
+open Notebook
+type left
+open Speed
+open Notebook
+type right
+front New note
+# by its title, to the left edge
+to 120 56
+hold A
+pad -156 0 90
+shot drag-left
+release A
+shot half-left
+# and out again
+to 100 26
+hold A
+pad 100 -100 20
+release A
+shot out-again
+press X
+press X
+windows 3
+# this one is too wide for a half, so it says so
+hold X
+wait 40
+release X
+tap 50 218
+shot too-wide

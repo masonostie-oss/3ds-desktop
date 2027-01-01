@@ -1,0 +1,37 @@
+open Notebook
+type The boiler needs a look
+to 90 8
+press A
+shot menu-file
+to 122 8
+wait 3
+shot menu-edit
+press B
+to 130 100
+press Y
+shot options
+press B
+to 380 220
+press Y
+shot options-desktop
+press B
+# the D-pad jumps
+tap 120 10
+press RIGHT
+press UP
+shot jump
+press START
+asking 1
+shot leave
+press RIGHT
+press B
+asking 0
+# red light on work that isn't saved
+to 39 34
+press A
+asking 1
+shot save-first
+press A
+wait 30
+windows 0
+file /Documents/The boiler needs a look.txt

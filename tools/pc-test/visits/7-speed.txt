@@ -1,0 +1,10 @@
+open Speed
+tap 80 42
+wait 300
+shot six-windows
+wait 800
+shot six-done
+tap 240 42
+wait 200
+shot big-file
+file /3ds/3ds-desktop/speed.txt

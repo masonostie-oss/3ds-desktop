@@ -1,0 +1,49 @@
+open Notebook
+tap 40 10
+# real keys: shift, q, w, space, e, del
+tap 25 165
+tap 20 75
+tap 52 75
+tap 145 215
+tap 84 75
+tap 290 165
+shot keys
+tap 25 215
+shot keys-123
+tap 25 165
+shot keys-more
+tap 25 215
+type one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen|second||fourth line
+press UP
+press UP
+press LEFT
+type XX
+key 262
+shot undone
+key 266
+key 264
+key 261
+key 265
+key 265
+shot pasted
+to 60 90
+hold A
+pad 156 0 40
+release A
+shot chosen
+size 380 200
+shot wide
+size 10 10
+shot small
+tap 120 10
+tap 280 42
+type !
+wait 30
+shot saved
+press L
+hold L
+press R
+release L
+wait 60
+file /Pictures/Screen 1.png
+shot picture-note

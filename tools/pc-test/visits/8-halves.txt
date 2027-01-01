@@ -1,0 +1,16 @@
+# Two notes side by side, one of them on all of the screen, and back
+open Notebook
+type This one is on the left.
+open Notebook
+type And this one on the right.||Both are as tall as the screen, and you can type in either.
+hold X
+wait 40
+release X
+tap 50 218
+shot side-by-side
+to 233 26
+press A
+shot full
+to 33 26
+press A
+shot own-size
