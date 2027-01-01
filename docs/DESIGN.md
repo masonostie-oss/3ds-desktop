@@ -223,7 +223,7 @@ falls behind, a picture is left out and the sound never breaks. That was TEST 1'
 then unpacks more dots, and still manages 50 a second where 24 are needed (TEST 2). With the slider down you see the left eye only.
 
 **Making the files:** [tools/for-theater.py](../tools/for-theater.py) does one file, or a whole season at once, and sorts out the shape by itself.
-A Convert tab in Studio X can use the same settings later.
+A small OWL Converter for the PC comes with Theater (build 4), and can move into Studio X later.
 
 ```
 python3 for-theater.py "Season 1"/*.mkv

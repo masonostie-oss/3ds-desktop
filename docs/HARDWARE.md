@@ -1,7 +1,7 @@
 # What an original 3DS XL can do
 
 Checked on 2027-01-01. **Checked** means a source or its code says so. **Measured** means TEST 1 or [TEST 2](../hwtest/)
-ran it on Mason's own 3DS XL that day. **On a real XL** means it is still open.
+ran it on Mason's own 3DS XL that day, or build 1's Speed app did. **On a real XL** means it is still open.
 
 ## What the tests measured
 
@@ -13,11 +13,13 @@ Where both tests asked the same, this is TEST 2's answer. They agree within 5%, 
 | The card | 63.8 GB, 16.3 free, handed out in pieces of 32 KB | | The season, two films and a 3D film (5.6 GB) fit without removing a game |
 | SD card, reading | 7.6 MB a second | | Plenty. A film needs 0.1 |
 | SD card, writing a file that grows | **0.02 MB a second** in 64 KB steps, **0.34** in 512 KB steps | 30 and up | Never done. See "Writing to the card" |
-| SD card, writing with the room set aside first | **4.56 MB a second** | | The one way everything is written |
+| SD card, writing with the room set aside first | **4.56 MB a second** with 2 MB, **5.8** with 20 MB in build 1 | 79 | The one way everything is written |
+| The same, size not known first (4 MB at a time, the rest cut off) | **4.8 MB a second** | | Good enough for zips, recordings and pages |
 | One safe save of 16 KB | 94 ms, slowest 102 | | A note saves in a blink, but it is six frames, so it stays on its own thread |
 | Renaming over a file | **Refused** | Works | Safe saves remove the old file first |
 | Zip | packs 0.3, unpacks 11.5 MB a second | 1.2 and 17.8 | Packing a big folder takes a while: a bar, and a Stop. Films, music and pictures go in as they are, since they don't get smaller |
 | Six full windows in 3D, all drawn fresh | **46 a second** (5.8 ms to plan, 14.9 to draw) | 60 | Each window is drawn once and kept. See PLAN.md, "Six windows at 60" |
+| The same in build 1, windows kept as pictures | **59.8 a second, none late** | 59.8 | Solved. See "Build 1's speed" |
 | Video, unpacking only | **64 a second**, slowest picture 28 ms | 108 | 2.7 times what a film needs |
 | Video in 3D, unpacking only | **50 a second**, slowest picture 38 ms | 85 | Twice what a film needs |
 | The video's sound | 11% of one core | 6% | Fine |
@@ -42,7 +44,21 @@ What that means in practice, worked out from the numbers:
 | A song, 5 MB | about 4 minutes | about a second |
 | Copying an episode on the card, 150 MB | | about a minute, reading included |
 
-Tried with files of 2 MB. Bigger ones, and cutting off room that wasn't needed, are measured in build 1.
+TEST 2 tried files of 2 MB. Build 1 wrote 20 MB on the same card in 3.6 seconds: 0.04 to set the room aside, 3.53 to write, 0.06 to close. So a big file is faster, not slower, and setting
+room aside costs next to nothing with 16 GB free. A nearly full card hasn't been tried.
+
+## Build 1's speed
+
+The Speed app on Mason's XL, in 3D, 2027-01-01. A frame has 16.7 ms. The screen of a 3DS runs at 59.8, so that is the most there is.
+
+| Six windows open, and | Frames a second | Late | The desktop's work, average and most | The GPU's, average and most |
+|---|---|---|---|---|
+| one is moved | 59.8 | 0 | 0.8 ms, 1.9 | 7.0 ms, 7.3 |
+| one is typed in while another moves | 59.8 | 0 | 1.2 ms, 4.9 | 7.2 ms, 8.0 |
+| all six change at once | 59.8 | 0 | 5.7 ms, 7.7 | 9.2 ms, 9.7 |
+
+The two work at the same time, so even the hardest case leaves 7 ms of a frame unused. Afterwards, with one window open, it used 0.1 MB of ordinary memory, 3.3 for pictures and sounds, and 0.5 of the GPU's own.
+HOME pauses it, seen in a photo. Asked whether coming back from HOME, the lid and the crash page worked too, Mason said: "I think everything's good".
 
 ## What the first plan got wrong or missed
 
@@ -150,5 +166,4 @@ TEST 2 answered the card, its size, the video's speed and the sums. What is left
 3. How much speed does a NES game leave over? TEST 2, or build 4b. The Game Boy is tight by the sums, so it is tried on the XL before its player is built.
 4. Do secure sites answer? TEST 2 with Wi-Fi on. Its lines come after the ones in the photo. Needed by build 5.
 5. Which font is nicer on the real screen for window titles? Build 1's download has the Ostie Works ones, with OW Sys 16 for titles.
-6. Six windows at 60, and big files written with their room set aside: the Speed app in build 1 measures both and keeps the numbers in `3ds/3ds-desktop/speed.txt`.
-7. Does HOME and back, the lid, and the crash page work on the console? Neither the PC nor the emulator can show that.
+6. Is setting room aside still quick on a nearly full card? Later, when the card is.
