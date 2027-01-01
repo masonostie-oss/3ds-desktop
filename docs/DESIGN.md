@@ -16,7 +16,6 @@
 - Port DSi Desktop with a new platform layer, not a rewrite.
 - One "OWL Converter" on the PC. Own zip UI over standard .zip.
 - Version 1: Files, Notebook, Theater, Arcade, PopPol, code editor (Lua or BASIC).
-- PopPol can optionally ask a home AI over Wi-Fi and fall back to on-device.
 - Boot straight to the desktop with Luma3DS autoboot (untested).
 
 ## Hardware budget
@@ -41,4 +40,12 @@ Fixed window sizes; WAV and BMP only; no "Open with"; open windows not restored;
 - Bigger brain if hardware tests allow; he still won't chat like a large model.
 - Can act across the OS (find files, change settings, set alarms, chain steps), asking before he does anything.
 - Remembers you, with memory kept in plain files on the SD card.
-- Optional link to the home PopPol over Wi-Fi when reachable.
+
+## PopPol direction (Mason, 2027-01-01; replaces the home-server idea above)
+- Smarter about the system and more general use: multi-turn talks, better stories, maybe web search.
+- No calling the home server.
+
+Claude's proposed approach (untested):
+1. System skills: actions and answers about the OS, with follow-ups ("zip those", "now move it").
+2. Web lookup when asked: search, then quote the best passage and name the page.
+3. Stories: hand-written branching story files first; test a tiny story-only model second.
