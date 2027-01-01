@@ -366,6 +366,56 @@ def s19():
     return s, b
 
 
+def paused_desk(star=False):
+    s = top(wall='hills')
+    menubar(s, 'Desktop', ('File', 'View', 'Special'), paused='Kart Hills')
+    icons.trash(s, 356, 184)
+    label(s, 368, 211, 'Trash')
+    icons.files(s, 20, 30)
+    label(s, 32, 57, 'Drives')
+    icons.theater(s, 20, 76)
+    label(s, 32, 103, 'Theater')
+    note_window(s, 92, 40, 204, 128, 'Kart Hills:\n- shortcut is behind the barn\n- red car is best on ice\n- ask for the last cup', caret=True, star=star, title='karts.txt')
+    return s
+
+
+@screen('home', 'HOME, in the middle of a game', 'The goal: HOME opens this desktop while the game waits behind it. The gold sign on top and the card below both take you back. Until our desktop has the HOME Menu\'s place, HOME still opens Nintendo\'s.')
+def s20():
+    s = paused_desk()
+    pointer(s, 262, 9)
+    b = deck('App')
+    b.rbox(4, 29, 312, 120, 'paper', r=4)
+    tile_art(b, 14, 40, 98, 98, 'kart')
+    b.frame(13, 39, 100, 100)
+    b.text(124, 42, 'Kart Hills', bold=True, sc=2)
+    b.text(124, 64, 'Paused 2 minutes ago', 'dim')
+    for i, (k, v) in enumerate((('Kind', '3DS game'), ('Played', '1 h 10 min today'), ('Battery', '82%'))):
+        b.text(124, 84 + i * 15, k, 'dim')
+        b.text(170, 84 + i * 15, v)
+    button(b, 4, 154, 206, 36, 'Back to the game', 'gold', sc=1)
+    button(b, 214, 154, 102, 36, 'Close game')
+    dock(b, ('Notebook',), None)
+    return s, b
+
+
+@screen('onegame', 'One big thing at a time', 'A film, a built-in console and the adventure are programs of their own, and the 3DS runs one at a time. So with a game paused, the desktop asks before it closes that game.')
+def s21():
+    s = paused_desk()
+    pointer(s, 34, 92)
+    b = deck('App')
+    b.shade(0, TAB_H, BOT_W, BOT_H - TAB_H, 'silver2')
+    b.rbox(19, 47, 288, 172, 'shadow', None, 4)
+    b.rbox(16, 43, 288, 172, 'paper', r=4)
+    tile_art(b, 30, 57, 48, 48, 'kart')
+    b.frame(29, 56, 50, 50)
+    b.text(90, 59, 'Close Kart Hills first?', bold=True)
+    b.para(90, 76, 'A film and a game can\'t both be open. What you did since the last save in the game would be lost.', 200)
+    button(b, 28, 122, 264, 38, 'Back to the game, to save', 'gold')
+    button(b, 28, 166, 130, 38, 'Close it and play', 'bad')
+    button(b, 162, 166, 130, 38, 'Cancel')
+    return s, b
+
+
 def badge(s, x, y, t):
     s.rect(x, y, s.tw(t, True) + 6, 11, 'ink')
     s.text(x + 3, y + 2, t, 'gold', True)

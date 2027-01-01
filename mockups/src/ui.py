@@ -23,7 +23,7 @@ def owl(s, x, y):
     s.rect(x + 5, y + 7, 2, 2, 'ink')
 
 
-def menubar(s, app, menus=('File', 'Edit', 'View', 'Special'), open_menu=None, clock='11:46 PM', note=None):
+def menubar(s, app, menus=('File', 'Edit', 'View', 'Special'), open_menu=None, clock='11:46 PM', note=None, paused=None):
     s.stripes(0, 0, s.w, MENU_H - 1, 'bar', 'bar2')
     s.rect(0, MENU_H - 1, s.w, 1, 'ink')
     owl(s, 6, 3)
@@ -56,6 +56,13 @@ def menubar(s, app, menus=('File', 'Edit', 'View', 'Special'), open_menu=None, c
     s.rect(r - 8, 7, 9, 4, 'ink')
     s.rect(r - 6, 8, 2, 2, 'paper')
     s.rect(r - 3, 8, 2, 2, 'paper')
+    if paused:                          # the game that waits behind the desktop
+        w = s.tw(paused) + 22
+        r -= 18 + w
+        s.rbox(r, 2, w, 13, 'gold', r=2)
+        s.rect(r + 6, 5, 2, 7, 'ink')
+        s.rect(r + 10, 5, 2, 7, 'ink')
+        s.text(r + 16, 5, paused)
     return spots
 
 

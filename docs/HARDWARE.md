@@ -7,7 +7,7 @@ ran it on Mason's own 3DS XL that day. **On a real XL** means it is still open; 
 
 | | On the real XL | In the emulator | What it changes |
 |---|---|---|---|
-| Memory | 64 MB, 60 of it really free in two halves: 30 ordinary, 30 for screen and sound | 96 MB | The plan for 64 holds. No single thing may want more than 30 |
+| Memory | 64 MB, 60 of it really free in two halves: 30 ordinary, 30 for screen and sound | 96 MB | Enough for the big programs, as long as no single thing wants more than 30. The desktop itself stays under 20 in all, for the HOME Menu's place |
 | SD card, reading | 7.5 MB a second | | Plenty. A film needs 0.1 |
 | SD card, writing | **0.1 MB a second** | 30 and up | Saving goes on a thread with a sign. TEST 2 finds out if it is the card or the way a file grows |
 | Renaming over a file | **Refused** | Works | Safe saves remove the old file first, and look for a leftover `.new` |
@@ -26,7 +26,7 @@ Mason's words on the feel: the Circle Pad is much nicer than the touch pad, touc
 
 | First plan | Now |
 |---|---|
-| Homebrew gets about 64 MB | True by default. Luma3DS 13.5 can start homebrew with **96 MB** on an old 3DS. We plan for 64 and treat the rest as a bonus: the console has to restart into the bigger mode, the system's own apps get less room, and it needs libctru 2.7.1 |
+| Homebrew gets about 64 MB | True by default. Luma3DS 13.5 can start homebrew with **96 MB** on an old 3DS. We don't use it: the console has to restart into the bigger mode, the system's own apps get less room, and the HOME Menu's place gets far less |
 | Video on the XL means using a GPLv3 player | Not needed. FFmpeg's own MPEG-4 and MP3 parts can be built under the LGPL |
 | Secure websites unknown | The toolkit has curl with TLS 1.2, so most secure sites should open directly, without FrogFind in between |
 | A DS game needs its own launcher on the HOME Menu | TWiLight Menu++ can start a game by itself from two settings we write. Found in its code, not tried yet |
@@ -40,7 +40,7 @@ Mason's words on the feel: the Circle Pad is much nicer than the touch pad, touc
 | | | Status |
 |---|---|---|
 | Processor | Two ARM11 cores, 268 MHz. The second belongs to the system, and an app may borrow a share of it | Checked |
-| Memory | 128 MB. For us: 64 MB, or 72, 80 or 96 with Luma's autoboot | Checked ([Luma's settings](https://3ds.hacks.guide/assets/config.ini), [3dbrew](https://www.3dbrew.org/wiki/Memory_map)) |
+| Memory | 128 MB. A program gets 64. The HOME Menu's place gets about 38 of the system's 44, and about 22 beside the biggest games | Checked ([Luma's settings](https://3ds.hacks.guide/assets/config.ini), [3dbrew](https://www.3dbrew.org/wiki/Memory_map)) |
 | Picture memory | 6 MB | Checked |
 | Top screen | 400 x 240, or 800 x 240 flat, or 3D. Never 800 and 3D together | Checked (libctru) |
 | Bottom screen | 320 x 240, one touch at a time, pressure type | Checked |
@@ -108,13 +108,14 @@ memory. Good enough to try last, and not something to lean on: PopPol's hand-wri
 
 ## Starting things
 
-- **The desktop at power-on, step by step.** Copy the desktop to `sd:/boot.3dsx` (keep the old Homebrew Menu as `sd:/3ds/homebrew-menu.3dsx`). In `sd:/luma/config.ini` change `autoboot_mode = off` to `autoboot_mode = 3ds`. That is all.
-  - **The way back:** hold SELECT while switching on, and set **Hbmenu autoboot** to Off in Luma's own menu (Luma 13.5). No PC needed. An earlier version of this page said otherwise, and was wrong. With the card in a PC, writing `off` again does the same. Nothing on the console itself is changed.
+- **The desktop at power-on, step by step.** Copy the desktop to `sd:/boot.3dsx` (keep the old Homebrew Menu as `sd:/3ds/homebrew-menu.3dsx`). Then hold SELECT while switching on, and set **Hbmenu autoboot** to 3DS in Luma's own menu. That is all. (It is `autoboot_mode = 3ds` in `sd:/luma/config.ini`, which the switch in Settings will write from build 3 on.)
+  - **The way back:** hold SELECT while switching on, and set **Hbmenu autoboot** to Off in Luma's own menu (Luma 13.5). No PC needed. With the card in a PC, writing `off` again does the same. Nothing on the console itself is changed.
   - Leave `autoboot_3ds_use_ns = 0`. Then the HOME Menu starts first and hands over, so the HOME button keeps working. With 1, and more memory switched on, Luma's own notes say the HOME Menu would crash ([its settings file](https://3ds.hacks.guide/assets/config.ini)).
   - Checked in Luma's code and settings; **on a real XL:** how it feels, and how long it takes.
 - **Coming back:** the same part of Luma opens `sd:/boot.3dsx` whenever a homebrew program ends. So if the desktop is that file, homebrew ends in the desktop. Read in the code; build 3 tries it.
+- **In the HOME Menu's place:** possible with the normal Luma3DS, from files on the card. All of it is in [HOME-MENU.md](HOME-MENU.md).
 - **An icon of its own:** a `.cia` needs a tool that isn't in devkitPro (makerom), and FBI or similar to install it. Installed apps end on the HOME Menu, not in our desktop. Later, if at all.
-- **Starting homebrew and 3DS titles:** we tell Luma which `.3dsx` comes next, with the game's file as its argument, and leave. 3DS titles start through libctru. The Homebrew Menu does both the same way.
+- **Starting homebrew and 3DS titles:** we tell Luma which `.3dsx` comes next, with the file to open as its argument, and leave. Our own big programs start this way too. 3DS titles start through libctru. The Homebrew Menu does both the same way.
 - **DS and DSi games:** write `ROM_PATH`, `PREVIOUS_USED_DEVICE = 0`, `LAUNCH_TYPE = 1` and `AUTORUNGAME = 1` to `sd:/_nds/TWiLightMenu/settings.ini`, then start TWiLight Menu++ (title `0004800453524C41`). It goes straight to that game. Put `AUTORUNGAME` back the next time the desktop starts, or TWiLight would keep skipping its menu. Read in TWiLight's code; **on a real XL:** whether it works.
 
 ## Still to measure
