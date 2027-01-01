@@ -254,3 +254,11 @@ The first real step is a tiny test app for your XL. Want me to start on it?
 ---
 
 **Mason:** Good stuff include all that stuff in the repo. And also, I want it to feel semi connected to the dsi desktop, how could they a lil bit. I imagine voxel x multiplayer will work obviously but idk
+
+---
+
+**Claude:** (added the DSi Desktop connection ideas and Voxel X notes to the repo; noted that multiplayer does not exist yet and is planned for 5.0 "Signal".)
+
+---
+
+**Mason:** Studio X could probably take on the owl converter stuff tbh

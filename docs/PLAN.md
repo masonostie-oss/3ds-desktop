@@ -41,3 +41,9 @@ Mason would like AI-style search answers. Needs a search service that returns th
 - Multiplayer does **not** exist yet. The change log plans two-player co-op for 5.0 "Signal".
 - The DSi build should run on the 3DS through TWiLight Menu++ (untested here).
 - A native 3DS version, or DSi-to-3DS co-op, is a Voxel X project question, not decided.
+
+## OWL Converter lives in Studio X (Mason's idea, 2027-01-01)
+- A Convert tab in Studio-X.exe instead of a separate converter .exe: drop files in, pick the SD card.
+- Covers Theater video, adventure-mode pictures and story files.
+- Video conversion would likely use ffmpeg, bundled or alongside (check its license terms before shipping).
+- Possible later: Studio X previews the 3DS desktop. It would need a new 3DS stand-in layer; today it stands in for a DSi.
