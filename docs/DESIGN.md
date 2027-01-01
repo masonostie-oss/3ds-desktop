@@ -188,7 +188,7 @@ He won't talk freely like a big model. He should feel smart by understanding you
 
 ## Licence
 
-DSi Desktop is MIT, and the same fits here. Parts we mean to use and their terms:
+**Decided:** MIT, like DSi Desktop (Mason, 2027-01-01). Parts we mean to use and their terms:
 
 | Part | Licence | Effect |
 |---|---|---|

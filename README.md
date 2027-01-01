@@ -23,3 +23,7 @@ games, video, a code editor, the web and PopPol, across two screens. The follow-
 
 New here, or another AI picking this up? Read DESIGN first, then PLAN. In DESIGN, **Decided** means
 Mason said it. Everything else is a proposal that stands until he says otherwise.
+
+## License
+
+MIT. See [LICENSE](LICENSE). The parts by others inside the test app have their own notices in [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).

@@ -25,5 +25,4 @@ make -C hwtest
 
 `romfs/` holds the packed mockups, a ten-second test clip drawn for this, and Mozilla's list of certificates.
 
-Parts by others: `source/pl_mpeg.h` by Dominic Szablewski (MIT), `romfs/cacert.pem` from Mozilla (MPL 2.0), and, built in,
-libctru, citro2d, citro3d and zlib (zlib licence), curl (curl licence) and mbedTLS (Apache 2.0).
+The parts by others, and their terms, are in [docs/THIRD-PARTY.md](../docs/THIRD-PARTY.md).
