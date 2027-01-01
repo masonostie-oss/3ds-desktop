@@ -30,3 +30,14 @@ A proposal by Claude for Mason to change. Nothing here is tested on hardware.
 
 ## Web answers
 Mason would like AI-style search answers. Needs a search service that returns them to a simple client: which one, its cost, its key handling and HTTPS on the 3DS are all unchecked. Always show the source; AI answers can be wrong. Fall back to normal results.
+
+## Feeling connected to DSi Desktop (proposed)
+- **Family look and sound:** same Ostie Works theme, startup tunes, pointers and PopPol face, drawn a generation up.
+- **Same habits:** menus, Spaces, Trash and file folders work the way they do on DSi.
+- **Send between them over Wi-Fi:** DSi Desktop already has File Transfer (a small web server on the DSi). The 3DS can be a client of it, so this needs little or no new DSi code.
+- **Carry yourself over:** import notes, Spaces and PopPol's facts and owner files.
+
+## Voxel X
+- Multiplayer does **not** exist yet. The change log plans two-player co-op for 5.0 "Signal".
+- The DSi build should run on the 3DS through TWiLight Menu++ (untested here).
+- A native 3DS version, or DSi-to-3DS co-op, is a Voxel X project question, not decided.

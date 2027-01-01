@@ -179,3 +179,78 @@ And it's almost midnight, so happy New Year! 🎆
 ---
 
 **Mason:** Done
+
+---
+
+**Claude:** Pushed. Your new `3ds-desktop` repo now has `README.md`, `docs/DESIGN.md`, `docs/CHAT.md` and `mockups/`. Point your other AIs at `docs/DESIGN.md` first. I didn't check whether the repo is private, so take a quick look in its settings.
+
+---
+
+**Mason:** Also I think “spaces” shouldn’t change to “apps” because it is its own thing kinda, sorting by most used, idk it could expand later to have more functionality, but dsi desktop had it able to pin things too. Also what do we thing will PopPol be like on the 3ds variant of him?
+
+**Claude:** Agreed, it stays **Spaces**. DSi Desktop ranks it by use, keeps pinned items first and lets you hold a tile to pin it. I renamed the tab on the keyboard mockup and noted it in the repo. I'd also make the dock on the take 2 bottom screen *be* your Spaces, pins first, then most used.
+
+**PopPol on 3DS**, as I picture him: the same little guy, but he goes from helper to sidekick.
+
+- **Does things:** "find my notes about the XL, zip them and put them on the desktop," asking before he acts.
+- **Remembers you:** plain files on the SD card that you can read and edit.
+- **Lives on the system:** a small face on the bottom screen that reacts when you save, finish copying or run low on battery, without nagging.
+- **Teaches:** explains your code errors in the editor, starting with common ones.
+- **Phones home:** when your home PopPol is reachable, he passes it the harder questions. Offline, he's still himself.
+
+**The limit:** on an original XL he won't chat freely like a big model. He'll feel smart by understanding you well and doing things reliably.
+
+Do you see him as the *same* PopPol as your home one, just in a smaller body, or more of a little cousin? That decides whether they share memories.
+
+---
+
+**Mason:** Eh. I kinda just want him smarter about the system, maybe able to search the web or something even, or just be more general use, be able to have multi turn talks, better stories. Idk. PopPol on dsi worked but kinda dumb about anything besides that. I don’t need it calling my home server
+
+**Claude:** Got it, no home server. On DSi his little neural net mostly just **picks an answer from a facts file**, which is why he's lost outside that.
+
+For 3DS, I'd build him like this:
+
+- **Knows the system:** he can see your files, settings and open windows, and follows along: "find my notes," then "zip those."
+- **Searches the web:** when you ask, he fetches results, shows the most relevant passage and names the page. He'll be quoting, not truly reasoning about it.
+- **Holds a conversation:** he keeps track of the topic and what "it" or "that" means, and asks back when he's unsure.
+- **Tells better stories:** hand-written branching stories where you pick what happens. I'd also test a tiny story-only model that makes up new ones.
+
+The first three are very doable. The story model is the gamble: it might be slow or ramble on your XL, so it should prove itself on hardware before we count on it.
+
+I updated the notes in the repo to match, and dropped the home server link.
+
+---
+
+**Mason:** Also in the ss it doesn’t have notebook with the traffic light buttons, why?
+
+**Claude:** That was my mistake. In take 2 I gave the Files window its red, yellow and green buttons but left them off **Notebook**. I've added them, in both the mockup and the repo.
+
+If you meant a different screenshot, send it over. The DSi one next to it does show Notebook with its buttons.
+
+---
+
+**Mason:** Oh on searches the web; most use ai results now anyways, so their results should usually be the right thing we want id assume. Idk. And right. A PopPol game mode, where you can have him be your dnd dungeon master, choose your own adventure, forever going sorta, like Minecraft almost, where there is a final boss and a structured world and stuff maybe, maybe we can create images of creatures and lands and items and stuff too, or just use voxel X’s stuff, instead of Minecraft as inspo for it yk.
+
+But overall we should start looking to structure out how to do everything yk
+
+**Claude:** I've written a draft build plan to `docs/PLAN.md` in your repo. The order:
+
+1. **Hardware tests:** screens, 3D, touch, memory, video and secure web connections
+2. **Shell:** windows, top bar, keyboard and Spaces
+3. **Files, Notebook and zip**
+4. **Arcade, Theater and OWL Converter**
+5. **PopPol**
+6. **Code, Web, Paint and Music**
+7. **PopPol adventure mode**
+
+The key rule: every app plugs in the same way and tells PopPol what it can do. Then he gains abilities as apps are added.
+
+**Adventure mode** would work great if the game keeps the facts (map, items, health, dice, final boss) and PopPol narrates them. That way he can't forget your sword or contradict the world. Voxel X's lands and creatures can be the inspiration, with pictures made on your PC ahead of time.
+
+**AI search results** need a search service that will send them to a simple app like ours. I haven't checked which ones will, or what they cost. They can also be wrong, so PopPol should always show the source.
+
+The first real step is a tiny test app for your XL. Want me to start on it?
+
+---
+
+**Mason:** Good stuff include all that stuff in the repo. And also, I want it to feel semi connected to the dsi desktop, how could they a lil bit. I imagine voxel x multiplayer will work obviously but idk
