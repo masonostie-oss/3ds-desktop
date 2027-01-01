@@ -113,6 +113,7 @@ memory. Good enough to try last, and not something to lean on: PopPol's hand-wri
   - Leave `autoboot_3ds_use_ns = 0`. Then the HOME Menu starts first and hands over, so the HOME button keeps working. With 1, and more memory switched on, Luma's own notes say the HOME Menu would crash ([its settings file](https://3ds.hacks.guide/assets/config.ini)).
   - Checked in Luma's code and settings; **on a real XL:** how it feels, and how long it takes.
 - **Coming back:** the same part of Luma opens `sd:/boot.3dsx` whenever a homebrew program ends. So if the desktop is that file, homebrew ends in the desktop. Read in the code; build 3 tries it.
+- **In the HOME Menu's place:** possible with the normal Luma3DS, from files on the card. All of it is in [HOME-MENU.md](HOME-MENU.md).
 - **An icon of its own:** a `.cia` needs a tool that isn't in devkitPro (makerom), and FBI or similar to install it. Installed apps end on the HOME Menu, not in our desktop. Later, if at all.
 - **Starting homebrew and 3DS titles:** we tell Luma which `.3dsx` comes next, with the game's file as its argument, and leave. 3DS titles start through libctru. The Homebrew Menu does both the same way.
 - **DS and DSi games:** write `ROM_PATH`, `PREVIOUS_USED_DEVICE = 0`, `LAUNCH_TYPE = 1` and `AUTORUNGAME = 1` to `sd:/_nds/TWiLightMenu/settings.ini`, then start TWiLight Menu++ (title `0004800453524C41`). It goes straight to that game. Put `AUTORUNGAME` back the next time the desktop starts, or TWiLight would keep skipping its menu. Read in TWiLight's code; **on a real XL:** whether it works.

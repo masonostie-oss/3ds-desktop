@@ -19,8 +19,9 @@ C, like DSi Desktop and Voxel X, split the way Voxel X is: a core that knows no 
 | `core/` | Drawing calls, windows, menus, the deck, questions, files, settings, messages, jobs | Standard C only |
 | `apps/` | One file for each app, ending in its `App` | `core/` |
 | `poppol/` | Words, actions, memory, lookups, stories, adventure | `core/` |
-| `plat/3ds/` | Screens (citro2d), input, sound, network, starting games | libctru |
+| `plat/3ds/` | Screens (citro2d), input, sound, network, starting games. One file each for running as a program and, later, as the HOME Menu | libctru |
 | `plat/pc/` | The same calls for the PC test, drawing into a picture | Standard C |
+| `parts-src/` | The big programs that run on their own: the player, the consoles, the adventure | `core/`, `plat/3ds/` |
 | `emu/` | One thin file for each built-in console, the same few calls: load, run one frame, save | `core/` |
 | `parts/` | FFmpeg and QuickNES, fetched at fixed versions by a script. Ignored by git | |
 | `assets/` | Font, icons, sounds, PopPol's texts | |
@@ -90,29 +91,34 @@ use the same list of actions. Write an action once and it works in all three.
 | Saving and the network | 1, last in line | Writing to the card is slow, and a save may not freeze the pointer |
 
 - **Safe saving:** write `.new`, flush, remove the old one, rename. Look for leftovers when a folder opens. The PC test stops it at every step and checks that one whole copy is always there.
-- **Memory, planned for 64 MB:**
+- **Memory.** The desktop is meant to take the HOME Menu's place later, where there is less of it ([HOME-MENU.md](HOME-MENU.md)). So it is planned in two halves:
 
-| Use | At most |
+| The core, always there | At most |
 |---|---|
-| Program, icons, letters | 6 MB |
-| Screens and drawing | 8 MB |
-| Windows and open files | 12 MB |
-| Front app (a video, a NES game, a web page, a picture) | 16 MB |
-| PopPol, with room for a 15 MB story model | 18 MB |
-| Kept free | 4 MB |
+| Program, icons, letters | 5 MB |
+| Screens and drawing | 6 MB |
+| Windows, open files, Notebook, Drives, Arcade's shelves, PopPol's own rules and facts | 7 MB |
+| Kept free | 2 MB |
+| **Together** | **20 MB** |
 
-The 64 MB come in two halves of about 30: ordinary memory, and memory for screen and sound. Windows, pictures and sound sit in the second. The story model and a playing video never run together. An app that would go over its limit gets a clear "no room" message.
+| Parts, each a program of its own, one at a time | At most |
+|---|---|
+| Theater's player, NES, Game Boy, PopPol adventure with the story model, later the web | 60 MB, in two halves of about 30: ordinary, and screen and sound |
+
+The core starts a part the way it starts a game, and the part ends back in the core. Something that would go over its limit gets a clear "no room" message.
 
 ## The builds
 
 | Build | What you get | Done when |
 |---|---|---|
 | **0. Test app** | TEST 1: the new look and the numbers. **Done.** TEST 2: the new video player, a NES game, the card again | The TEST 2 report from the XL is in HARDWARE.md |
-| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, PC test | Two windows side by side feel good, six open ones in 3D stay at 60, and ten minutes of random input on the PC finds nothing |
+| **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, PC test. Built to the rules in HOME-MENU.md: 20 MB, pause at any moment | Two windows side by side feel good, six open ones in 3D stay at 60, and ten minutes of random input on the PC finds nothing |
+| **1H. HOME test** | One bare screen in the HOME Menu's place: start a game, HOME back, go on, close, lid, power. Only when Mason says so | It does all of that twenty times in a row on the XL, and the way back was tried first |
 | **2. Drives and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
 | **3. Arcade** | Shelves, 3DS titles, DS games, homebrew and the emulators you have, starting at power-on | One of each starts, and the desktop comes back |
 | **4. Theater** | Shows, films, 3D films and the player from TEST 2 | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
 | **4b. Built-in consoles** | NES, then Game Boy and Color, with saves and moments | An evening of one game, lid shut and opened, with the save still there |
+| **4c. The move** | If 1H passed: the desktop in the HOME Menu's place, as a second file from the same code | A week of normal use without a crash |
 | **5. PopPol** | Actions, follow-ups, his memory, tips, Wikipedia, then search with a key | "find my notes about the XL", "zip them", "send it to the DSi" works |
 | **6. Code** | The Lua editor and output | A small game can be written and run on the XL |
 | **1.0** | The six apps, polished, with an installing guide and the Ostie Works fonts in the download | Mason says ship it |
@@ -135,6 +141,8 @@ The Convert tab is work for the Studio X project, and can happen any time before
 | A part under the LGPL is used wrongly | Before 1.0 | Fixed versions, a script that fetches them, notices in THIRD-PARTY.md, no changes hidden |
 | HOME, then another game, ends us without warning | Build 2 | The backup on HOME. Tested by doing exactly that |
 | Starting DS games through TWiLight changes its settings | Build 3 | Change four lines only, keep a copy, put the run-by-itself line back at the next start |
+| The HOME Menu's place turns out too hard | 1H, right after build 1 | Stay at power-on with the same desktop. Nothing built is lost |
+| A crash in the HOME Menu's place | 1H, 4c | Hold SELECT at power-on and turn off game patching. After two bad starts our menu offers Nintendo's by itself |
 | Starting at power-on goes wrong | Build 3 | Off by default, and the way back is shown before it is switched on |
 | PopPol does the wrong thing | Build 5 | He asks first, and every action he may do alone can be undone |
 | Someone else's key ends up in the repo | Always | Keys are only read from the card, and the PC test fails if one is in the code |

@@ -152,8 +152,8 @@ So the backup in rule 3 is also written the moment HOME is pressed or the lid is
 | **2. From the Homebrew app** | The same file, opened by pressing Homebrew on the HOME Menu | Nothing to change. The best way to try it first | One more press |
 | **3. An icon of its own** | Installed as an app (`.cia`) | Its own icon and banner on the HOME Menu | Each update must be installed again, it needs an extra tool to build, and ending a game doesn't bring it back |
 
-**The goal is a fourth way: HOME itself opens our desktop**, because it has taken the HOME Menu's place. How and when is being worked out, and nothing on the console
-changes before Mason says so. Until then: start with 2, move to 1 when you like it. Both are the same file, and the old Homebrew Menu stays one click away
+**The goal is a fourth way: HOME itself opens our desktop**, because it has taken the HOME Menu's place. It can be done with the normal Luma3DS and only files on the card. How, what it costs and
+in which order is in [HOME-MENU.md](HOME-MENU.md). Nothing on the console changes before Mason says so. Until then: start with 2, move to 1 when you like it. Both are the same file, and the old Homebrew Menu stays one click away
 inside Arcade. 3 can come later as a small icon that only opens the desktop. The exact steps and the way back are in HARDWARE.md.
 
 - **After a game:** the built-in consoles and homebrew come back to the desktop by themselves (for homebrew that is read in Luma's code, and build 3 proves it). A 3DS game or a DS game ends on the HOME Menu, or with a restart, and with way 1 a restart brings the desktop back.

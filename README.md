@@ -17,6 +17,7 @@ games, video, a code editor, the web and PopPol, across two screens. The follow-
 | [docs/DESIGN.md](docs/DESIGN.md) | What it is, how it looks, how every part behaves |
 | [docs/PLAN.md](docs/PLAN.md) | How the code is laid out, and what to build in which order |
 | [docs/HARDWARE.md](docs/HARDWARE.md) | What the 3DS can do: checked, wrong before, and still to measure |
+| [docs/HOME-MENU.md](docs/HOME-MENU.md) | How HOME can open our desktop, what it costs, and the way back |
 | [docs/CHAT.md](docs/CHAT.md) | The conversation it all came from, word for word |
 | [mockups/](mockups/) | 19 mockups. Open `mockups/index.html`, or look in `mockups/screens/` |
 | [hwtest/](hwtest/) | The test app for the real 3DS, now TEST 2 |
