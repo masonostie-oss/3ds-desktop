@@ -46,7 +46,7 @@ def files_window(s, x, y, w, h, front=True, on='Videos', pick=None, title='Files
     s.text(gx + 47, iy + 4, '▶', 'dim')
     s.text(gx + 56, iy + 4, on)
     things = [('XL notes', 'folder', ''), ('XL ideas.txt', 'page', ''), ('trip.txt', 'page', ''), ('shopping.txt', 'page', ''), ('owl.png', 'page', '')] if on == 'Documents' else [
-        ('clips', 'folder', ''), ('intro.mpg', 'video', '33363F'), ('porter.mpg', 'video', 'C9703A'), ('reset-01.mpg', 'video', '8A4F7D'), ('owls.mpg', 'video', '2D5F9A')]
+        ('clips', 'folder', ''), ('intro.avi', 'video', '33363F'), ('porter.avi', 'video', 'C9703A'), ('reset-01.avi', 'video', '8A4F7D'), ('owls.avi', 'video', '2D5F9A')]
     cols = max(1, (gw - 8) // 62)
     for i, (n, k, c) in enumerate(things):
         cx = gx + 4 + (gw - 8) * (2 * (i % cols) + 1) // (2 * cols)
@@ -86,7 +86,14 @@ def note_window(s, x, y, w, h, text=NOTE, front=True, caret=False, star=False, t
     return ix, iy, iw, ih
 
 
-PAD_HINT = 'A or L: click    D-pad: jump    Y: options'
+HINT = 'Circle Pad: move    A: click    Y: options'
+
+
+def film_thumb(kind=None):
+    def art(s, x, y):
+        s.rect(x, y, 102, 58, 'ink')
+        film(s, x + 1, y + 1, 100, 56)
+    return art
 
 
 def desk_scene(theme):
@@ -97,16 +104,16 @@ def desk_scene(theme):
     icons.folder(s, 296, 184)
     label(s, 308, 211, 'Voxel X')
     note_window(s, 262, 42, 128, 116, front=False)
-    files_window(s, 10, 27, 244, 196, pick='intro.mpg')
+    files_window(s, 10, 27, 244, 196, pick='intro.avi')
     pointer(s, 222, 84)
-    b = deck('Pad', theme)
+    b = deck('App', theme)
     actions(b, [('Back', ''), ('New folder', ''), ('Copy', ''), ('Zip', ''), ('Open', 'main')])
-    pad(b, hint=PAD_HINT)
+    panel(b, hint=HINT, title='intro.avi', art=film_thumb(), lines=[('Kind', 'Video, 400 x 224'), ('Length', '1 minute'), ('Size', '6 MB'), ('Opens in', 'Theater')])
     dock(b, ('Files', 'Notebook'), 'Files')
     return s, b
 
 
-@screen('desktop', 'The desktop', "Take 2's top screen, kept and redrawn dot for dot. The bottom screen is now one deck: the same four tabs as DSi Desktop, the front app's own buttons, a trackpad, and your first six Spaces.")
+@screen('desktop', 'The desktop', "Take 2's top screen, kept and redrawn dot for dot. The bottom screen is now one deck: four tabs, the front app's own buttons, a closer look at what you chose, and your first six Spaces. The Circle Pad moves the pointer.")
 def s1():
     return desk_scene('classic')
 
@@ -170,7 +177,7 @@ def s4():
     files_window(s, 0, 18, 200, 222, False, 'Documents')
     t = 'Packing for Saturday\n\n- charger\n- SD card reader\n- the DSi\n- snacks\n\nSend the zip to the DSi before we go.'
     note_window(s, 200, 18, 200, 222, t, caret=True, title='trip.txt')
-    b = deck('Pad')
+    b = deck('App')
     b.text(160, 33, 'Open windows', align='c', bold=True)
     wins = [('Notebook', 'notebook', 'trip.txt', 1), ('Files', 'files', 'Documents', 0), ('Listen', 'listen', 'Playing', 0),
             ('Code', 'code', 'dice.lua', 0), ('PopPol', 'poppol', 'Chat', 0), ('Web', 'web', 'Weather', 0)]
@@ -241,18 +248,18 @@ def tile_art(s, x, y, w, h, kind):
     s.pop()
 
 
-@screen('arcade', 'Arcade', 'Big tiles on the top screen, everything about the game and its Play button on the bottom one. 3DS, DS and GBA each get a shelf.')
+@screen('arcade', 'Arcade', 'Big tiles on the top screen, everything about the game and its Play button on the bottom one. Every console gets a shelf, and only the ones you have games for show up.')
 def s6():
     s = top()
     s.rect(0, 0, 400, 240, 'paper')
     menubar(s, 'Arcade', ('File', 'View', 'Special'))
-    for i, t in enumerate(('All', '3DS', 'DS + DSi', 'GBA', 'Homebrew')):
-        w = 80
+    for i, t in enumerate(('All', '3DS', 'DS', 'NES', 'SNES', 'Game Boy', 'More')):
+        a, w = i * 400 // 7, 400 // 7 + 1
         on = i == 0
-        s.rect(i * w, 18, w, 18, 'hi' if on else 'bar')
-        s.text(i * w + 40, 24, t, 'hiink' if on else 'ink', on, align='c')
+        s.rect(a, 18, w, 18, 'hi' if on else 'bar')
+        s.text(a + w // 2, 24, t, 'hiink' if on else 'ink', on, align='c')
         if i:
-            s.rect(i * w, 18, 1, 18, 'ink')
+            s.rect(a, 18, 1, 18, 'ink')
     s.rect(0, 36, 400, 1, 'ink')
     for x, y, w, k in ((-46, 72, 76, 'gba'), (44, 72, 76, 'kart'), (142, 52, 116, 'moon'), (280, 72, 76, 'vox'), (370, 72, 76, 'gba')):
         big = w > 100
@@ -264,9 +271,9 @@ def s6():
     s.text(200, 182, 'Moon Miner', bold=True, sc=2, align='c')
     s.text(200, 204, 'DS    played 14 times    last on Sunday', 'dim', align='c')
     s.rect(0, 222, 400, 1, 'silver2')
-    s.text(8, 228, '23 games', 'dim')
+    s.text(8, 228, '41 games', 'dim')
     s.text(392, 228, 'D-pad: pick    A: play', 'dim', align='r')
-    b = deck('Pad')
+    b = deck('App')
     actions(b, [('Favourite', ''), ('Shortcut', ''), ('Options', ''), ('Refresh', '')])
     b.rbox(4, 61, 312, 88, 'paper', r=4)
     tile_art(b, 12, 69, 72, 72, 'moon')
@@ -311,49 +318,107 @@ def film(s, x, y, w, h):
     s.pop()
 
 
-@screen('theater', 'Theater: choosing', 'A shelf of the videos you shrank for it. Theater reads the SD card only, no server.')
+@screen('nes', 'Arcade: a built-in console', 'NES and Game Boy games run inside the desktop, so leaving one brings you straight back. Bigger consoles start an emulator of their own. This game is made up.')
+def s19():
+    s = top()
+    s.rect(0, 0, 400, 240, '000000')
+    X = 72
+    s.rect(X, 0, 256, 240, '3C6CFC')
+    for cx, cy in ((24, 40), (132, 56), (204, 32)):
+        s.rect(X + cx + 8, cy, 24, 8, 'FCFCFC')
+        s.rect(X + cx, cy + 8, 40, 8, 'FCFCFC')
+    for i in range(16):
+        if i not in (9, 10):
+            s.rect(X + i * 16, 200, 16, 40, 'C84C0C')
+            s.rect(X + i * 16, 200, 16, 4, '00A800')
+            s.rect(X + i * 16 + 15, 204, 1, 36, '7C2800')
+            s.rect(X + i * 16, 219, 16, 1, '7C2800')
+    for i in (4, 5, 6, 12, 13):
+        y = 136 if i < 8 else 152
+        s.rect(X + i * 16, y, 16, 16, 'FC9838')
+        s.frame(X + i * 16, y, 16, 16, '7C2800')
+    for i in (4, 5):
+        s.rect(X + i * 16 + 5, 118, 6, 10, 'FCD800')
+    owl8 = ['.a....a.', 'aaaaaaaa', 'awwaawwa', 'awkaawka', 'aaayyaaa', 'aabbbbaa', '.abbbba.', '..y..y..']
+    look = {'a': '7C4400', 'w': 'FCFCFC', 'k': '000000', 'y': 'FCD800', 'b': 'FCD8A8'}
+    s.art(X + 97, 120, owl8, look, 2)
+    s.art(X + 200, 190, ['.cccccc.', 'cccccccc', 'cwkccwkc', 'cccccccc', 'c.c..c.c'], {'c': 'D82800', 'w': 'FCFCFC', 'k': '000000'}, 2)
+    s.text(X + 16, 16, 'SCORE 004200', 'FCFCFC', True)
+    s.text(X + 240, 16, 'NIGHT 1-2', 'FCFCFC', True, align='r')
+    b = Screen(BOT_W, BOT_H)
+    b.rect(0, 0, 320, 240, '26282E')
+    b.text(14, 12, 'Owl Run', 'FFFFFF', True)
+    b.text(306, 12, 'NES    82%   11:52 PM', 'BDBDB6', align='r')
+    for i in range(3):
+        x = 14 + i * 99
+        b.rbox(x, 30, 94, 76, 'paper', r=4)
+        if i < 2:
+            b.rect(x + 11, 38, 72, 42, '3C6CFC')
+            b.rect(x + 11, 72, 72, 8, 'C84C0C')
+            b.art(x + 38 - i * 14, 64, owl8, look)
+        b.text(x + 47, 88, ('Today, 11:40', 'Sunday', 'Empty')[i], 'ink' if i < 2 else 'dim', align='c')
+    b.text(160, 113, 'Tap a picture to go back to that moment', 'BDBDB6', align='c')
+    button(b, 14, 128, 143, 34, 'Keep this moment', 'gold')
+    button(b, 163, 128, 143, 34, 'Screen: real size')
+    button(b, 14, 168, 143, 34, 'Buttons')
+    button(b, 163, 168, 143, 34, 'Back to Arcade')
+    b.text(160, 214, 'The game saves by itself when you stop or shut the lid', 'BDBDB6', align='c')
+    return s, b
+
+
+def badge(s, x, y, t):
+    s.rect(x, y, s.tw(t, True) + 6, 11, 'ink')
+    s.text(x + 3, y + 2, t, 'gold', True)
+
+
+@screen('theater', 'Theater: choosing', 'A season, a film and a 3D film, all on the card. A folder becomes a show, and Theater remembers which episode you are on.')
 def s7():
     s = top()
     s.rect(0, 0, 400, 240, '26282E')
     menubar(s, 'Theater', ('File', 'View', 'Special'))
-    s.text(14, 30, 'Keep watching', 'F4F1E8', True)
-    s.rbox(12, 44, 184, 112, 'ink', r=2)
-    film(s, 14, 46, 180, 108)
-    s.rect(14, 149, 180, 5, '4A4D57')
-    s.rect(14, 149, 106, 5, 'gold')
-    s.frame(10, 42, 188, 116, 'gold')
-    s.frame(11, 43, 186, 114, 'gold')
-    s.text(210, 48, 'Night Owls', 'FFFFFF', True, 2)
-    s.text(210, 70, 'owls.mpg', 'BDBDB6')
-    s.para(210, 88, '22 minutes, 9 left.\n400 x 240, 24 a second, 224 MB.', 172, 'F4F1E8', 13)
-    s.text(210, 140, 'A: carry on    X: from the start', 'gold')
-    s.text(14, 168, 'On the card', 'F4F1E8', True)
-    for i, (n, c, m) in enumerate((('intro', '33363F', '1 min'), ('porter', 'C9703A', '4 min'), ('reset-01', '8A4F7D', '24 min'), ('reset-02', '8A4F7D', '24 min'), ('clips', 'F5C518', '7 videos'))):
-        x = 14 + i * 77
-        s.rbox(x, 181, 68, 34, c, 'F4F1E8', r=1)
-        if n != 'clips':
-            s.poly([(x + 30, 191), (x + 30, 206), (x + 41, 198)], 'FBFBF8')
+    s.text(14, 28, 'Keep watching', 'F4F1E8', True)
+    s.frame(10, 40, 188, 110, 'gold')
+    s.frame(11, 41, 186, 108, 'gold')
+    s.rect(12, 42, 184, 106, 'ink')
+    film(s, 13, 43, 182, 104)
+    s.rect(13, 143, 182, 4, '4A4D57')
+    s.rect(13, 143, 107, 4, 'gold')
+    s.text(210, 42, 'Night Owls', 'FFFFFF', True, 2)
+    s.text(210, 64, 'Season 1, episode 8', 'F4F1E8', True)
+    s.para(210, 80, '"The one with the spare key". 9 minutes left, then episode 9 by itself.', 176, 'D3D3CC', 13)
+    s.text(210, 136, 'A: carry on    X: all episodes', 'gold')
+    s.text(14, 159, 'On the card', 'F4F1E8', True)
+    for i, (n, c, m, t) in enumerate((('Night Owls', '2B3A5E', '7 of 24 seen', ''), ('The Long Glide', 'C9703A', '1 h 41 min', ''), ('Paper Planets', '8A4F7D', '1 h 28 min', '3D'), ('Home videos', 'F5C518', '12 videos', ''))):
+        x = 14 + i * 95
+        if i == 0 or n == 'Home videos':
+            for k in (6, 3):
+                s.rect(x + k, 172 - k // 3 * 2 + 4, 86 - 2 * k, 4, c if k == 3 else 'BDBDB6')
+        s.rbox(x, 176, 86, 38, c, 'F4F1E8', r=2)
+        if t:
+            badge(s, x + 64, 179, t)
+        if n == 'Home videos':
+            s.text(x + 43, 191, '12', 'ink', True, align='c')
         else:
-            s.text(x + 34, 194, '+7', 'ink', True, align='c')
-        s.text(x, 220, n, 'FFFFFF', w=68)
-        s.text(x + 68, 220, m if s.tw(n) + s.tw(m) < 66 else '', 'BDBDB6', align='r')
-    b = deck('Pad')
+            s.poly([(x + 38, 187), (x + 38, 203), (x + 50, 195)], 'FBFBF8')
+        s.text(x, 218, n, 'FFFFFF', True, w=90)
+        s.text(x, 229, m, 'BDBDB6')
+    b = deck('App')
     actions(b, [('Info', ''), ('From start', ''), ('Mark seen', ''), ('Trash', '')])
     b.rbox(4, 61, 312, 88, 'paper', r=4)
-    for i, (n, d, on) in enumerate((('Night Owls', '9 min left', 1), ('intro', '1 min', 0), ('porter', '4 min', 0), ('reset-01', '24 min', 0), ('reset-02', '24 min', 0))):
+    for i, (n, d, on) in enumerate((('7   The one with the ladder', 'seen', 0), ('8   The one with the spare key', '9 min left', 1), ('9   The one at the lake', '22 min', 0), ('10   The one with two cakes', '22 min', 0), ('11   The one where it snows', '23 min', 0))):
         y = 63 + i * 17
         if on:
             b.rect(5, y, 302, 17, 'hi')
         icons.mini(b, 12, y + 3, 'video')
-        b.text(30, y + 5, n, 'hiink' if on else 'ink', bool(on))
+        b.text(30, y + 5, n, 'hiink' if on else 'dim' if d == 'seen' else 'ink', bool(on))
         b.text(298, y + 5, d, 'hiink' if on else 'dim', align='r')
-    scrollbar(b, 306, 62, 86, 0, 50)
+    scrollbar(b, 306, 62, 86, 22, 22)
     button(b, 4, 154, 312, 36, 'Carry on', 'gold', sc=2)
     dock(b, ('Theater',), 'Theater')
     return s, b
 
 
-@screen('playing', 'Theater: playing', 'The video fills the whole top screen. The controls live on the bottom one, which goes dark after a few seconds to save the battery.')
+@screen('playing', 'Theater: playing', 'The video fills the whole top screen. The controls live on the bottom one, with a 3D switch for films that have it, and it goes dark after a few seconds to save the battery.')
 def s8():
     s = top()
     film(s, 0, 0, 400, 240)
@@ -363,7 +428,7 @@ def s8():
     s.text(200, 218, t, 'FFFFFF', True, align='c')
     b = Screen(BOT_W, BOT_H)
     b.rect(0, 0, 320, 240, '26282E')
-    b.text(14, 14, 'Night Owls', 'FFFFFF', True)
+    b.text(14, 14, 'Night Owls, episode 8', 'FFFFFF', True)
     b.text(306, 14, '82%   11:52 PM', 'BDBDB6', align='r')
     b.text(14, 44, '12:58', 'FFFFFF', sc=2)
     b.text(306, 44, '-9:02', 'BDBDB6', sc=2, align='r')
@@ -384,7 +449,7 @@ def s8():
             d = 1 if k == 'next' else -1
             for o in (-9, 1):
                 b.poly([(m + o * d, 120), (m + o * d, 140), (m + (o + 10) * d, 130)] if d > 0 else [(m - o, 120), (m - o - 10, 130), (m - o, 140)], 'ink')
-    for i, (t, on) in enumerate((('Fit', 1), ('Fill', 0), ('Captions', 1), ('Sleep timer', 0))):
+    for i, (t, on) in enumerate((('3D', 0), ('Fill', 0), ('Captions', 1), ('Sleep timer', 0))):
         b.rbox(14 + i * 74, 170, 70, 26, 'hi' if on else '4A4D57', 'F4F1E8', r=3)
         b.text(49 + i * 74, 180, t, 'FFFFFF', align='c')
     b.text(160, 214, 'A: pause    left, right: 10 seconds    B: back to the shelf', 'BDBDB6', align='c')
@@ -455,6 +520,7 @@ def s10():
     s.rbox(ix + 34, y, 76, 19, 'paper', r=3)
     s.text(ix + 41, y + 6, 'Looking...', 'dim')
     s.pop()
+    s.round_off(40, 26, 320, 206)
     b = deck('PopPol')
     icons.poppol(b, 14, 34, 'think', 2)
     b.rbox(74, 34, 238, 48, 'paper', r=4)
@@ -557,6 +623,7 @@ def s12():
     s.rect(ix, iy, iw, ih, '26282E')
     for i, t in enumerate(('> run dice.lua', '3   5', '1   6', '4   2', '2   2', 'rolls: 4', '', 'Done in 0.01 s')):
         s.text(ix + 7, iy + 8 + i * 14, t, 'gold' if i in (0, 7) else 'F4F1E8')
+    s.round_off(250, 60, 144, 158)
     b = deck('Keys')
     keyboard(b, ['Esc', 'Tab', 'Ctrl', '←', '↑', '↓', '→', 'Run'])
     return s, b
@@ -587,9 +654,9 @@ def s13():
                 s.text(x + 8, y + 19 + k * 10, l, 'dim')
     s.text(ix + 8, iy + ih - 12, 'Pages that need a modern browser will say so instead of half loading.', 'dim')
     pointer(s, 96, 108)
-    b = deck('Pad')
+    b = deck('App')
     actions(b, [('Back', ''), ('Good places', ''), ('Keep', ''), ('Bigger text', ''), ('Open', 'main')])
-    pad(b, hint='A or L: open    Circle Pad: move    D-pad: next link')
+    panel(b, hint='D-pad: next link    R + Circle Pad: scroll', title='Wikipedia', lines=[('Goes to', 'en.wikipedia.org'), ('Works', 'very well here, with pictures'), ('Last time', 'yesterday, the page about owls'), ('Secure', 'yes, straight from the 3DS')])
     dock(b, ('Web', 'Files'), 'Web')
     return s, b
 
@@ -622,11 +689,12 @@ def s14():
     s.text(ix + iw - 10, iy + ih - 27, '640 of 1,024 bytes', 'dim', align='r')
     s.rbox(ix + 8, iy + ih - 15, iw - 18, 9, 'paper', r=1)
     s.rect(ix + 9, iy + ih - 14, (iw - 20) * 5 // 8, 7, 'mint')
+    s.round_off(12, 26, 376, 206)
     icons.mini(s, 290, 140, 'page')
     pointer(s, 297, 147)
-    b = deck('Pad')
+    b = deck('App')
     actions(b, [('Back', ''), ('New folder', ''), ('Send →', 'main'), ('← Get', ''), ('Stop', 'bad')])
-    pad(b, y=61, h=74)
+    panel(b, y=61, h=74, title='trip.txt', lines=[('Goes to', 'Documents on My DSi'), ('Or', 'drag any file to the other side')])
     b.rbox(4, 139, 312, 51, 'FFF3BF', r=4)
     icons.link(b, 14, 152)
     b.text(50, 146, 'Bring things over', bold=True)
@@ -635,23 +703,34 @@ def s14():
     return s, b
 
 
-@screen('settings', 'Settings', 'One place for the look, the sound, PopPol and the way the desktop starts. Wi-Fi stays in the 3DS\'s own settings, which already do it well.')
-def s15():
-    s = top()
+def settings_window(s, on):
     menubar(s, 'Settings')
     ix, iy, iw, ih = window(s, 30, 28, 340, 202, 'Settings')
-    for i, t in enumerate(('Look', 'Sound', 'Screens', 'Buttons', 'PopPol', 'Starting up', 'Card', 'About')):
+    for i, t in enumerate(('Look', 'Sound', '3D and pointer', 'Buttons', 'PopPol', 'Starting up', 'Card', 'About')):
         y = iy + i * 21
-        s.rect(ix, y, 80, 21, 'hi' if i == 0 else 'side')
-        s.text(ix + 9, y + 7, t, 'hiink' if i == 0 else 'ink', i == 0)
-    s.rect(ix, iy + 168, 80, ih - 168, 'side')
-    s.rect(ix + 80, iy, 1, ih, 'ink')
-    x = ix + 92
+        s.rect(ix, y, 86, 21, 'hi' if t == on else 'side')
+        s.text(ix + 7, y + 7, t, 'hiink' if t == on else 'ink', t == on, w=78)
+    s.rect(ix, iy + 168, 86, ih - 168, 'side')
+    s.rect(ix + 86, iy, 1, ih, 'ink')
+    return ix + 96, iy
+
+
+def choices(s, x, y, w, items, on):
+    """One of a few: the chosen one is filled, and it has a mark too."""
+    k = w // len(items)
+    for i, t in enumerate(items):
+        button(s, x + i * k, y, k - 3, 20, t, 'main' if t == on else '')
+
+
+@screen('settings', 'Settings: the look', "One place for the look, the sound, PopPol and the way the desktop starts. Wi-Fi stays in the 3DS's own settings, which already do it well.")
+def s15():
+    s = top()
+    x, iy = settings_window(s, 'Look')
     s.text(x, iy + 9, 'Theme', bold=True)
     for i, (n, cs) in enumerate((('Classic', ('5B7894', 'F5C518', '2D5F9A')), ('Ostie Works', ('47556A', 'FACC15', '1E293B')), ('Night', ('1B1E27', 'F5C518', '7FB2E5')), ('Mono', ('BDBDB6', 'FBFBF8', '1F2024')))):
         xx = x + i * 59
         s.rbox(xx, iy + 21, 54, 34, cs[0], r=2)
-        s.rect(xx + 1, iy + 22, 52, 5, 'bar')
+        s.rect(xx + 3, iy + 22, 48, 5, 'bar')
         s.rect(xx + 12, iy + 32, 28, 17, 'paper')
         s.rect(xx + 12, iy + 32, 28, 4, cs[2])
         s.rect(xx + 34, iy + 43, 4, 4, cs[1])
@@ -659,20 +738,83 @@ def s15():
             s.frame(xx - 2, iy + 19, 58, 38, 'gold')
             s.frame(xx - 1, iy + 20, 56, 36, 'gold')
         s.text(xx + 27, iy + 61, n, align='c')
-    s.text(x, iy + 80, 'Wallpaper', bold=True)
-    button(s, x + 84, iy + 75, 148, 17, 'Plain')
-    s.text(x, iy + 101, 'Pointer', bold=True)
-    button(s, x + 84, iy + 96, 148, 17, 'Classic')
-    s.text(x, iy + 122, '3D depth', bold=True)
-    button(s, x + 84, iy + 117, 148, 17, 'Front window only')
-    s.text(x, iy + 143, 'Window buttons', bold=True)
-    button(s, x + 84, iy + 138, 148, 17, 'Traffic lights')
-    s.para(x, iy + 162, 'Changes show right away and are kept on the card.', 232, 'dim')
+    s.text(x, iy + 84, 'Wallpaper', bold=True)
+    button(s, x + 84, iy + 78, 148, 20, 'Plain')
+    s.text(x, iy + 110, 'Pointer', bold=True)
+    button(s, x + 84, iy + 104, 148, 20, 'Classic')
+    s.text(x, iy + 136, 'Window buttons', bold=True)
+    button(s, x + 84, iy + 130, 148, 20, 'Traffic lights')
+    s.para(x, iy + 162, 'Changes show right away and are kept on the card.', 226, 'dim')
+    s.round_off(30, 28, 340, 202)
     pointer(s, 190, 66)
-    b = deck('Pad')
+    b = deck('App')
     actions(b, [('Undo', ''), ('Back to normal', ''), ('Done', 'main')])
-    pad(b, hint=PAD_HINT)
+    panel(b, hint=HINT, title='Classic', lines=[('Colours', 'blue desk, cream windows'), ('Made for', 'the desktop you liked first'), ('Also', 'Ostie Works, Night and Mono')])
     dock(b, (), None)
+    return s, b
+
+
+@screen('depth', 'Settings: 3D and pointer', 'What you picked on TEST 1 is the normal: the Circle Pad moves the pointer, and depth 1 with the slider all the way up. The other choices stay here, and the touch pad is one of them.')
+def s17():
+    s = top()
+    x, iy = settings_window(s, '3D and pointer')
+    s.text(x, iy + 9, '3D depth, with the slider all the way up', bold=True)
+    choices(s, x, iy + 20, 232, ('Off', '1', '2', '3', '4', '5', '6'), '1')
+    s.text(x, iy + 53, 'What comes forward')
+    button(s, x + 104, iy + 46, 128, 20, 'Front window, pointer')
+    s.rect(x, iy + 75, 229, 1, 'silver2')
+    s.text(x, iy + 84, 'Move the pointer with', bold=True)
+    choices(s, x, iy + 95, 232, ('Circle Pad', 'Touch pad', 'Both'), 'Circle Pad')
+    s.text(x, iy + 128, 'Circle Pad speed')
+    choices(s, x + 104, iy + 121, 131, ('1', '2', '3', '4'), '2')
+    s.text(x, iy + 153, 'Touch pad speed', 'dim')
+    choices(s, x + 104, iy + 146, 131, ('1', '2', '3', '4'), '2')
+    s.round_off(30, 28, 340, 202)
+    pointer(s, 184, 76)
+    b = deck('App')
+    actions(b, [('Undo', ''), ('Back to normal', ''), ('Done', 'main')])
+    b.rbox(4, 61, 312, 129, 'paper', r=4)
+    b.text(14, 72, 'Try it here', bold=True)
+    for k, (dx, t) in enumerate(((0, 'Behind'), (64, 'In front'))):
+        b.rbox(16 + dx, 90 + k * 12, 92, 58, 'paper', r=b.WINDOW)
+        b.rect(17 + dx, 103 + k * 12, 90, 1, 'ink')
+        b.text(62 + dx, 94 + k * 12, t, align='c', bold=bool(k))
+    b.para(190, 88, 'Depth 1 lifts the front window one dot for each eye. Small text stays easy to read.', 114, 'dim', 12)
+    b.rect(10, 170, 300, 1, 'silver')
+    b.text(160, 176, 'Slider down: everything is flat, and the battery lasts longer', 'dim', align='c')
+    dock(b, (), None)
+    return s, b
+
+
+@screen('card', 'Settings: what fits on the card', 'Your season, two films and a pile of games on a 64 GB card, with more than half of it still free. The sums are in the Theater part of DESIGN.')
+def s18():
+    s = top()
+    x, iy = settings_window(s, 'Card')
+    s.text(x, iy + 9, 'SD Card, 64 GB', bold=True)
+    s.text(x + 229, iy + 9, '33.9 GB free', align='r')
+    parts = (('3DS games', 16.0, 'coral'), ('DS and older games', 4.5, 'gold'), ('Shows, 24 episodes', 3.2, 'hi'), ('Films, 2 flat and 1 in 3D', 2.1, '8A4F7D'), ('Everything else', 2.8, 'mint'))
+    s.rect(x, iy + 22, 229, 22, 'ink')
+    s.rect(x + 1, iy + 23, 227, 20, 'paper')
+    at = 0
+    for _, g, c in parts:
+        a, z = round(at * 227 / 62.5), round((at + g) * 227 / 62.5)
+        s.rect(x + 1 + a, iy + 23, z - a - 1, 20, c)
+        s.rect(x + z, iy + 23, 1, 20, 'ink')
+        at += g
+    for i, (t, g, c) in enumerate(parts):
+        y = iy + 54 + i * 18
+        s.rect(x, y, 9, 9, 'ink')
+        s.rect(x + 1, y + 1, 7, 7, c)
+        s.text(x + 16, y + 1, t)
+        s.text(x + 229, y + 1, f'{g:.1f} GB', 'dim', align='r')
+    button(s, x, iy + 150, 112, 22, 'Show the biggest')
+    button(s, x + 117, iy + 150, 112, 22, 'Empty the Trash')
+    s.round_off(30, 28, 340, 202)
+    pointer(s, 300, 92)
+    b = deck('App')
+    actions(b, [('Undo', ''), ('Back to normal', ''), ('Done', 'main')])
+    panel(b, hint=HINT, title='Shows', art=film_thumb(), lines=[('Night Owls', '24 episodes, 3.2 GB'), ('One', 'about 131 MB'), ('Smaller', 'would be 77 MB'), ('Lives in', 'Videos')])
+    dock(b, ('Theater',), None)
     return s, b
 
 

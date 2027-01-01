@@ -28,40 +28,53 @@ static void copy_eyes(void)                     // the same picture for both eye
 }
 
 // ---------------------------------------------------------------- the new look
+static const char *const PACK[2] = { "romfs:/looks.bin", "romfs:/kit.bin" };  // kit.bin: only in builds made for Mason
+
+static int has_kit(void)
+{
+    FILE *f = fopen(PACK[1], "rb");
+    if (f) fclose(f);
+    return f != NULL;
+}
+
+static int look(const char *pack, int at, u8 *pic)      // gives back how many there are
+{
+    const uLong T = 400 * 240 * 2, B = 320 * 240 * 2;
+    FILE *f = fopen(pack, "rb");
+    u32 n = 0, len = 0;
+    if (!f) return 0;
+    fread(&n, 4, 1, f);
+    for (int i = 0; i <= at && i < (int)n; i++) { if (i) fseek(f, len, SEEK_CUR); fread(&len, 4, 1, f); }
+    u8 *z = malloc(len);
+    uLongf un = T + B;
+    if (z && fread(z, 1, len, f) == len && uncompress(pic, &un, z, len) == Z_OK)
+        for (int i = 0; i < 2; i++) {
+            memcpy(top_screen(GFX_LEFT).px, pic, T);
+            memcpy(bottom_screen().px, pic + T, B);
+            flip();
+        }
+    free(z);
+    fclose(f);
+    return n;
+}
+
 static void looks(void)
 {
-    FILE *f = fopen("romfs:/looks.bin", "rb");
-    u32 n = 0, off[32], len[32];
-    if (!f) return;
-    fread(&n, 4, 1, f);
-    if (n > 32) n = 32;
-    for (u32 i = 0; i < n; i++) { fread(&len[i], 4, 1, f); off[i] = ftell(f); fseek(f, len[i], SEEK_CUR); }
-    const uLong T = 400 * 240 * 2, B = 320 * 240 * 2;
-    u8 *pic = malloc(T + B);
-    int at = 0, draw = 1;
+    u8 *pic = malloc((400 + 320) * 240 * 2);
+    const int kit = has_kit();
+    int at = 0, draw = 1, n = 1, own = 0;
     while (pic && aptMainLoop()) {
+        if (draw) n = look(PACK[own], at, pic), draw = 0;
+        if (!n) break;
         hidScanInput();
         u32 k = hidKeysDown();
         if (k & KEY_B) break;
         if (k & (KEY_RIGHT | KEY_A | KEY_R | KEY_TOUCH)) at = (at + 1) % n, draw = 1;
         if (k & (KEY_LEFT | KEY_L)) at = (at + n - 1) % n, draw = 1;
-        if (draw) {
-            u8 *z = malloc(len[at]);
-            uLongf un = T + B;
-            fseek(f, off[at], SEEK_SET);
-            if (z && fread(z, 1, len[at], f) == len[at] && uncompress(pic, &un, z, len[at]) == Z_OK)
-                for (int i = 0; i < 2; i++) {
-                    memcpy(top_screen(GFX_LEFT).px, pic, T);
-                    memcpy(bottom_screen().px, pic + T, B);
-                    flip();
-                }
-            free(z);
-            draw = 0;
-        }
+        if ((k & KEY_Y) && kit) own ^= 1, draw = 1;
         gspWaitForVBlank();
     }
     free(pic);
-    fclose(f);
 }
 
 // ------------------------------------------------------- pointer, pad and depth
@@ -269,12 +282,13 @@ int main(void)
 {
     gfxInit(GSP_RGB565_OES, GSP_RGB565_OES, false);
     romfsInit();
-    static const struct { const char *name, *why; void (*run)(void); } item[] = {
+    const int kit = has_kit();
+    const struct { const char *name, *why; void (*run)(void); } item[] = {
         { "Play the video", "Ten seconds, the same clip as on your phone", film_flat },
         { "Play the video in 3D", "Slide the 3D switch up", film_3d },
         { "Play from your card", "Your films and NES games", from_card },
         { "Pointer and 3D", "How it feels to move, click and drag", feel },
-        { "See the new look", "The mockups, dot for dot on your screens", looks },
+        { "See the new look", kit ? "Y swaps to the Ostie Works font and back" : "The mockups, dot for dot", looks },
         { "Measure everything", "About two minutes, then take a photo", measure },
     };
     const int ITEMS = sizeof item / sizeof *item;
@@ -307,6 +321,7 @@ int main(void)
         text_c(s, 200, 128, "Nothing on your 3DS is changed. Measuring saves a small", DIM, 0, 1);
         text_c(s, 200, 140, "text file on the SD card and opens three websites.", DIM, 0, 1);
         text_c(s, 200, 160, "START: leave", DIM, 0, 1);
+        if (kit) text_c(s, 200, 200, "The Ostie Works fonts in this program aren't under MIT.", PAPER, 0, 1);
         copy_eyes();
         rect(b, 0, 0, 320, 240, DECK);
         for (int i = 0; i < ITEMS; i++) {

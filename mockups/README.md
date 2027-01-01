@@ -8,4 +8,11 @@ and every file, game and page name is made up.
 
 To change one, edit `src/screens.py` and run `python3 mockups/src/make.py` (needs Pillow).
 
+Downloads we build use the Ostie Works fonts, which can't be in this MIT repo. With that library on your computer, this
+draws the same mockups with them, in a folder of their own:
+
+```
+OW_FONTS=/path/to/Ostie-Works-Library/Fonts python3 mockups/src/make.py /some/folder
+```
+
 `first-takes/` has the two earlier sketches as they were, for reference.

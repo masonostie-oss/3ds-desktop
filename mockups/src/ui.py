@@ -80,31 +80,33 @@ def lights(s, x, y, on=True):
 
 def window(s, x, y, w, h, title, front=True, star=False, full=False):
     """Draws the frame; gives back the inside: x, y, w, h."""
-    r = 0 if full else 4
+    r = 0 if full else s.WINDOW
     if not full:
-        s.rbox(x + 3, y + 4, w, h, 'shadow', None, 4, 2)
-    s.rbox(x, y, w, h, 'paper', r=r, rb=0 if full else 2)
+        s.rbox(x + 3, y + 4, w, h, 'shadow', None, r)
+    s.rbox(x, y, w, h, 'paper', r=r)
     s.push(x + 1, y + 1, w - 2, TITLE_H - 1)
     if front:
         for j in range(3, TITLE_H - 3, 2):
             s.rect(x + 38, y + j, w - 44, 1, 'silver2')
     s.pop()
-    tw = s.tw(title, True) + (8 if star else 0)
-    tx = x + w // 2 - tw // 2
-    s.rect(tx - 5, y + 2, tw + 10, TITLE_H - 4, 'paper')
-    s.text(tx, y + 5, title, 'ink' if front else 'dim', True)
+    tw = s.title(-999, -999, title)
+    m = max(x + w // 2, x + 44 + tw // 2)       # clear of the three buttons in a narrow window
+    s.rect(m - tw // 2 - 5, y + 2, tw + (18 if star else 10), TITLE_H - 4, 'paper')
+    s.title(m, y + 5, title, 'ink' if front else 'dim')
     if star:
-        s.text(tx + tw - 4, y + 4, '*', 'coral', True)
-    lights(s, x + 6, y + 5, front)
+        s.text(m + tw // 2 + 4, y + 4, '*', 'coral', True)
+    lights(s, x + 8, y + 5, front)
     s.rect(x, y + TITLE_H, w, 1, 'ink')
+    s.keep_corners(x, y, w, h) if not full else None
     return x + 1, y + TITLE_H + 1, w - 2, h - TITLE_H - 2
 
 
 def grip(s, x, y, w, h):
-    """The corner you drag to resize."""
+    """The corner you drag to resize. Also puts back the round corners that the inside drew over."""
+    s.round_off(x, y, w, h)
     for k in (3, 6, 9):
         for i in range(k):
-            s.dot(x + w - 3 - i, y + h - 3 - (k - 1 - i), 'silver2')
+            s.dot(x + w - 4 - i, y + h - 4 - (k - 1 - i), 'silver2')
 
 
 def button(s, x, y, w, h, label, kind='', icon=None, sc=1):
@@ -131,7 +133,7 @@ def scrollbar(s, x, y, h, pos=0, size=40):
 def tabs(s, on):
     """The deck's four tabs: always there, always in the same place."""
     w = s.w // 4
-    for i, t in enumerate(('Keys', 'Pad', 'Spaces', 'PopPol')):
+    for i, t in enumerate(('Keys', 'App', 'Spaces', 'PopPol')):
         sel = t == on
         s.rect(i * w, 0, w, TAB_H - 1, 'hi' if sel else 'bar')
         if i:
@@ -171,6 +173,23 @@ def dock(s, open_=(), front=None, y=194):
         s.text(cx, y + 32, n, 'F4F1E8', align='c')
         if n in open_:
             s.rect(cx - 3, y + 42, 6, 2, 'gold')
+
+
+def panel(s, y=61, h=129, hint=None, title=None, lines=(), art=None):
+    """What the front app says about the thing you chose: a picture, a name, a few facts."""
+    s.rbox(4, y, BOT_W - 8, h, 'paper', r=4)
+    x = 14
+    if art:
+        art(s, 14, y + 10)
+        x = 128
+    if title:
+        s.text(x, y + 12, title, bold=True, sc=1)
+    for i, (k, v) in enumerate(lines):
+        s.text(x, y + 30 + i * 15, k, 'dim')
+        s.text(x + 52, y + 30 + i * 15, v, w=BOT_W - 16 - x - 52)
+    if hint:
+        s.rect(10, y + h - 20, BOT_W - 20, 1, 'silver')
+        s.text(160, y + h - 14, hint, 'dim', align='c')
 
 
 def pad(s, y=61, h=129, hint=None):

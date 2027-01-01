@@ -34,9 +34,39 @@ def load_font(name):
 FONT = load_font('font7.txt')
 BOLD = load_font('font7-bold.txt')   # the few letters that clog when simply thickened
 
+# Mason's own fonts may not be in this MIT repo, but the mockups can be drawn with them:
+#   OW_FONTS=/path/to/Ostie-Works-Library/Fonts python3 mockups/src/make.py /some/folder
+KIT = os.environ.get('OW_FONTS')
+TITLE = None
+
+
+def kit_font(file, size):
+    """A kit font as dots, one letter at a time, at the one size it is made for."""
+    from PIL import ImageDraw, ImageFont
+    f = ImageFont.truetype(os.path.join(KIT, file), size)
+    got = {}
+
+    def get(ch):
+        if ch not in got:
+            w = max(1, round(f.getlength(ch)) - 1)
+            m = Image.new('1', (w + 2, size + 4))
+            d = ImageDraw.Draw(m)
+            d.fontmode = '1'
+            d.text((0, 0), ch, fill=1, font=f)
+            got[ch] = [[bool(m.getpixel((i, j))) for i in range(w)] for j in range(size + 3)]
+        return got[ch]
+    return get
+
+
+if KIT:
+    SMALL = kit_font('8-bit/OWPixelUI8.ttf', 9)
+    TITLE = kit_font('16-bit/OWSys16.ttf', 14)
+
 
 def glyph(ch, bold):
     """The dots of a letter, and whether it still needs thickening."""
+    if KIT and ch != '▶':               # the kit has no bold here, and must never be thickened
+        return SMALL(ch), 0
     if bold and ch in BOLD:
         return BOLD[ch], 0
     return FONT.get(ch) or FONT['?'], int(bool(bold))
@@ -86,12 +116,17 @@ class Screen:
         s.rect(x, y, 1, h, c)
         s.rect(x + w - 1, y, 1, h, c)
 
-    CUT = {0: [], 1: [1], 2: [2, 1], 3: [3, 2, 1], 4: [4, 2, 1, 1], 5: [5, 3, 2, 1, 1]}
+    # The Ostie Works corners: how far each row is cut in, by how tall the thing is.
+    WINDOW = [5, 3, 2, 1, 1]
+
+    @staticmethod
+    def corner(h):
+        return [] if h < 8 else [1] if h < 16 else [2, 1] if h < 32 else [3, 1, 1]
 
     def rbox(s, x, y, w, h, fill, line='ink', r=2, rb=None):
-        """A rounded box: r is the top corners, rb the bottom ones."""
-        rb = r if rb is None else rb
-        t, b = s.CUT[r], s.CUT[rb]
+        """A box with house corners. r: 0 for square, a list for a corner of its own, else by size."""
+        t = r if isinstance(r, list) else s.corner(h) if r else []
+        b = t if rb is None else rb if isinstance(rb, list) else s.corner(h) if rb else []
 
         def inset(j):
             if j < len(t):
@@ -108,6 +143,21 @@ class Screen:
             if 0 < j < h - 1:
                 k = max(i + 1, inset(j - 1), inset(j + 1))
                 s.rect(x + k, y + j, w - 2 * k, 1, fill)
+
+    def keep_corners(s, x, y, w, h):
+        """Remembers what shows through a window's cut corners."""
+        s.kept = getattr(s, 'kept', {})
+        s.kept[x, y, w, h] = {(i, j): s.p[i, j] for j0 in (y, y + h - 5) for i0 in (x, x + w - 6)
+                              for j in range(j0, j0 + 5) for i in range(i0, i0 + 6) if 0 <= i < s.w and 0 <= j < s.h}
+
+    def round_off(s, x, y, w, h):
+        for k, n in enumerate(s.WINDOW):
+            j = y + h - 1 - k
+            line = max(n + 1, s.WINDOW[k - 1] if k else 99, s.WINDOW[k + 1] if k + 1 < len(s.WINDOW) else 0)
+            for i in range(6):
+                for q in (x + i, x + w - 1 - i):
+                    if (q, j) in s.kept[x, y, w, h] and i < line:
+                        s.dot(q, j, s.kept[x, y, w, h][q, j])
 
     def shade(s, x, y, w, h, c, step=2):
         """A dotted tint, for shadows that let the desktop through."""
@@ -177,6 +227,24 @@ class Screen:
                         s.rect(x + i * sc, y + j * sc, sc * (1 + b), sc, c)
             x += (len(g[0]) + 1 + b) * sc
         return x
+
+    def title(s, x, y, t, c='ink'):
+        """A window's title, in the middle: the kit's taller font when it is there. Gives back its width."""
+        if not TITLE:
+            w = s.tw(t, True)
+            s.text(x - w // 2, y, t, c, True)
+            return w
+        rows = [(TITLE(ch), 0) if ch != ' ' else (None, 4) for ch in t]
+        w = sum((len(g[0]) if g else k) + 1 for g, k in rows) - 1
+        x -= w // 2
+        for g, k in rows:
+            if g:
+                for j, row in enumerate(g):
+                    for i, on in enumerate(row):
+                        if on:
+                            s.dot(x + i, y - 3 + j, c)
+            x += (len(g[0]) if g else k) + 1
+        return w
 
     def wrap(s, t, w, bold=False):
         out = []
