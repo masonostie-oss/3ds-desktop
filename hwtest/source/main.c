@@ -1,12 +1,16 @@
-// 3DS Desktop TEST 1: shows the new look on the real screens and measures what
+// 3DS Desktop TEST 2: shows the new look on the real screens and measures what
 // the plan still has to guess. It writes one small text file to the SD card.
+#define _GNU_SOURCE
 #include "draw.h"
 #include "tests.h"
-#include "video.h"
+#include "nes.h"
+#include "player.h"
+#include <dirent.h>
 #include <malloc.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <zlib.h>
 
 #define ROWS 20
@@ -65,7 +69,7 @@ static void feel(void)
 {
     float x = 200, y = 120;
     touchPosition was = { 0, 0 };
-    int held = 0, depth = 3, wx = 90, wy = 60, drag = 0, gx = 0, gy = 0, speed = 2;
+    int held = 0, depth = 1, wx = 90, wy = 60, drag = 0, gx = 0, gy = 0, speed = 2;
     gfxSet3D(true);
     while (aptMainLoop()) {
         hidScanInput();
@@ -125,6 +129,89 @@ static void feel(void)
     gfxSet3D(false);
 }
 
+// ----------------------------------------------------------------- playing things
+static void note(const char *a, const char *b, const char *c)
+{
+    for (int i = 0; i < 2; i++) {
+        Canvas s = bottom_screen();
+        rect(s, 0, 0, 320, 240, DECK);
+        text_c(s, 160, 78, a, INK, 1, 1);
+        text_c(s, 160, 102, b, INK, 0, 1);
+        text_c(s, 160, 118, c, DIM, 0, 1);
+        text_c(s, 160, 150, "A: go on", DIM, 0, 1);
+        rect(top_screen(GFX_LEFT), 0, 0, 400, 240, DESK);
+        copy_eyes();
+        flip();
+    }
+    while (aptMainLoop()) {
+        hidScanInput();
+        if (hidKeysDown() & (KEY_A | KEY_B | KEY_TOUCH)) break;
+        gspWaitForVBlank();
+    }
+}
+
+static void film(const char *path, int is3d)
+{
+    int shown, late;
+    char a[64], b[64];
+    if (!video_play(path, is3d, &shown, &late)) { note("That one didn't open", "It has to be MPEG-4 video in an .avi file,", "no wider than the screen."); return; }
+    snprintf(a, sizeof a, "%d pictures shown", shown);
+    snprintf(b, sizeof b, "%d of them came late", late);
+    note(a, b, late * 50 > shown ? "That's too many. Tell me if you saw it." : "That's smooth.");
+}
+
+static void film_flat(void) { film("romfs:/clip.avi", 0); }
+static void film_3d(void) { film("romfs:/clip-3d.avi", 1); }
+
+static int ends(const char *s, const char *e) { size_t a = strlen(s), b = strlen(e); return a > b && !strcasecmp(s + a - b, e); }
+
+static void from_card(void)                     // your own films and NES games
+{
+    static char name[64][160];
+    int n = 0, at = 0, draw = 2;
+    static const char *const dirs[2] = { "sdmc:/Videos", "sdmc:/roms/nes" }, *const kind[2] = { ".avi", ".nes" };
+    for (int d = 0; d < 2; d++) {
+        DIR *o = opendir(dirs[d]);
+        for (struct dirent *e; o && n < 64 && (e = readdir(o));)
+            if (ends(e->d_name, kind[d]) && snprintf(name[n], sizeof name[n], "%s/%s", dirs[d], e->d_name) < (int)sizeof name[n]) n++;
+        if (o) closedir(o);
+    }
+    if (!n) { note("Nothing to play yet", "Put films in sd:/Videos and NES games in", "sd:/roms/nes, then come back here."); return; }
+    while (aptMainLoop()) {
+        hidScanInput();
+        u32 k = hidKeysDown();
+        if (k & KEY_B) break;
+        if (k & KEY_DOWN) at = (at + 1) % n, draw = 2;
+        if (k & KEY_UP) at = (at + n - 1) % n, draw = 2;
+        if (k & KEY_A) {
+            if (ends(name[at], ".nes")) {
+                double fps = 0, worst = 0;
+                char a[64], b[64];
+                const char *bad = nes_play(name[at], &fps, &worst);
+                snprintf(a, sizeof a, "Speed to spare: it could do %.0f a second", fps);
+                snprintf(b, sizeof b, "and it needs 60. The slowest took %.1f ms.", worst);
+                if (bad) note("That game didn't start", bad, "");
+                else note("The NES works", a, b);
+            } else film(name[at], strcasestr(name[at], "3d") != NULL);
+            draw = 2;
+        }
+        if (!draw) { gspWaitForVBlank(); continue; }
+        draw--;
+        rect(top_screen(GFX_LEFT), 0, 0, 400, 240, DESK);
+        text_c(top_screen(GFX_LEFT), 200, 112, "From your card", PAPER, 1, 2);
+        Canvas b = bottom_screen();
+        rect(b, 0, 0, 320, 240, DECK);
+        for (int i = at / 12 * 12, y = 8; i < n && i < at / 12 * 12 + 12; i++, y += 17) {
+            char t[48];
+            snprintf(t, sizeof t, "%s", strrchr(name[i], '/') + 1);
+            box(b, 8, y, 304, 16, i == at ? GOLD : PAPER);
+            text(b, 14, y + 4, t, INK, 0, 1);
+        }
+        text_c(b, 160, 224, "A: play          B: back", DIM, 0, 1);
+        flip();
+    }
+}
+
 // ------------------------------------------------------------------ the report
 static void draw_report(Canvas s, int from)
 {
@@ -149,7 +236,7 @@ static void progress(const char *now, int done, int total)
         text_c(b, 160, 80, now, INK, 1, 1);
         box(b, 40, 104, 240, 16, PAPER);
         rect(b, 41, 105, 238 * done / total, 14, GOLD);
-        text_c(b, 160, 134, "This takes about a minute.", DIM, 0, 1);
+        text_c(b, 160, 134, "This takes about two minutes.", DIM, 0, 1);
         flip();
     }
 }
@@ -183,50 +270,52 @@ int main(void)
     gfxInit(GSP_RGB565_OES, GSP_RGB565_OES, false);
     romfsInit();
     static const struct { const char *name, *why; void (*run)(void); } item[] = {
-        { "See the new look", "The mockups, dot for dot on your screens", looks },
+        { "Play the video", "Ten seconds, the same clip as on your phone", film_flat },
+        { "Play the video in 3D", "Slide the 3D switch up", film_3d },
+        { "Play from your card", "Your films and NES games", from_card },
         { "Pointer and 3D", "How it feels to move, click and drag", feel },
-        { "Play the test video", "Ten seconds of owl, with a tune", NULL },
-        { "Measure everything", "About a minute, then take a photo", measure },
+        { "See the new look", "The mockups, dot for dot on your screens", looks },
+        { "Measure everything", "About two minutes, then take a photo", measure },
     };
+    const int ITEMS = sizeof item / sizeof *item;
     int at = 0, draw = 2;
     while (aptMainLoop()) {
         hidScanInput();
         u32 k = hidKeysDown();
         int go = -1;
         if (k & KEY_START) break;
-        if (k & KEY_DOWN) at = (at + 1) % 4, draw = 2;
-        if (k & KEY_UP) at = (at + 3) % 4, draw = 2;
+        if (k & KEY_DOWN) at = (at + 1) % ITEMS, draw = 2;
+        if (k & KEY_UP) at = (at + ITEMS - 1) % ITEMS, draw = 2;
         if (k & KEY_A) go = at;
         if (k & KEY_TOUCH) {
             touchPosition t;
             hidTouchRead(&t);
-            int i = (t.py - 8) / 52;
-            if (i >= 0 && i < 4) go = at = i;
+            int i = (t.py - 6) / 36;
+            if (i >= 0 && i < ITEMS) go = at = i;
         }
         if (go >= 0) {
-            if (item[go].run) item[go].run();
-            else video_play("romfs:/clip.mpg");
+            item[go].run();
             draw = 2;
         }
         if (!draw) { gspWaitForVBlank(); continue; }
         draw--;
         Canvas s = top_screen(GFX_LEFT), b = bottom_screen();
         rect(s, 0, 0, 400, 240, DESK);
-        window(s, 50, 50, 300, 130, "3DS Desktop TEST 1", 1);
-        text_c(s, 200, 84, "Hello, XL!", INK, 1, 2);
-        text_c(s, 200, 112, "Four small things to try, before the real desktop is built.", INK, 0, 1);
+        window(s, 50, 50, 300, 130, "3DS Desktop TEST 2", 1);
+        text_c(s, 200, 84, "Hello again, XL!", INK, 1, 2);
+        text_c(s, 200, 112, "New video, steadier sound, and a first NES.", INK, 0, 1);
         text_c(s, 200, 128, "Nothing on your 3DS is changed. Measuring saves a small", DIM, 0, 1);
         text_c(s, 200, 140, "text file on the SD card and opens three websites.", DIM, 0, 1);
         text_c(s, 200, 160, "START: leave", DIM, 0, 1);
         copy_eyes();
         rect(b, 0, 0, 320, 240, DECK);
-        for (int i = 0; i < 4; i++) {
-            int y = 8 + i * 52;
-            box(b, 8, y, 304, 46, i == at ? GOLD : PAPER);
-            text(b, 20, y + 12, item[i].name, INK, 1, 1);
-            text(b, 20, y + 27, item[i].why, i == at ? INK : DIM, 0, 1);
+        for (int i = 0; i < ITEMS; i++) {
+            int y = 6 + i * 36;
+            box(b, 8, y, 304, 32, i == at ? GOLD : PAPER);
+            text(b, 20, y + 6, item[i].name, INK, 1, 1);
+            text(b, 20, y + 18, item[i].why, i == at ? INK : DIM, 0, 1);
         }
-        text_c(b, 160, 223, "Tap one, or use the D-pad and A", DIM, 0, 1);
+        text_c(b, 160, 226, "Tap one, or use the D-pad and A", DIM, 0, 1);
         flip();
     }
     romfsExit();

@@ -1,6 +1,7 @@
 // The measurements. Each one answers a question the plan has (docs/HARDWARE.md).
 #include "tests.h"
-#include "video.h"
+#include "draw.h"
+#include "player.h"
 #include <citro2d.h>
 #include <curl/curl.h>
 #include <malloc.h>
@@ -122,36 +123,65 @@ static void t_brain(void)
 }
 
 // ------------------------------------------------------------------- the card
+// TEST 1 wrote at 0.1 MB/s. Is that the card, or how the file grows? So: the
+// same data into a growing file in small and big pieces, and into a file whose
+// room was set aside first; and then what really matters, one small safe save.
+static const char TMP[] = "/3ds-desktop-test.tmp";
+
+static double card_write(FS_Archive sd, u32 total, u32 piece, int room_first, u8 *b)
+{
+    Handle h;
+    const FS_Path path = fsMakePath(PATH_ASCII, TMP);
+    FSUSER_DeleteFile(sd, path);
+    u64 t0 = svcGetSystemTick();
+    if (R_FAILED(FSUSER_OpenFile(&h, sd, path, FS_OPEN_WRITE | FS_OPEN_CREATE, 0))) return -1;
+    int ok = !room_first || R_SUCCEEDED(FSFILE_SetSize(h, total));
+    for (u32 at = 0; ok && at < total; at += piece) {
+        u32 n = 0;
+        ok = R_SUCCEEDED(FSFILE_Write(h, &n, at, b, piece, at + piece == total ? FS_WRITE_FLUSH : 0)) && n == piece;
+    }
+    FSFILE_Close(h);
+    return ok ? total / 1e6 / since(t0) : -1;
+}
+
 static void t_card(void)
 {
-    const int N = 4 << 20, B = 64 << 10;
-    char *b = memalign(64, B);
-    for (int i = 0; i < B; i++) b[i] = (char)(i * 37);
+    const u32 BIG = 512 << 10;
+    FS_Archive sd;
+    u8 *b = memalign(64, BIG);
+    if (!b || R_FAILED(FSUSER_OpenArchive(&sd, ARCHIVE_SDMC, fsMakePath(PATH_EMPTY, "")))) { say(0, "SD card", "can't be opened"); free(b); return; }
+    for (u32 i = 0; i < BIG; i++) b[i] = (u8)(i * 37);
+    FS_ArchiveResource z;
+    if (R_SUCCEEDED(FSUSER_GetSdmcArchiveResource(&z)))
+        say(-1, "Card size", "%.1f GB, %.1f GB free, pieces of %lu KB", (double)z.totalClusters * z.clusterSize / 1e9,
+            (double)z.freeClusters * z.clusterSize / 1e9, z.clusterSize >> 10);
+    double grow = card_write(sd, 1 << 20, 64 << 10, 0, b), big = card_write(sd, 2 << 20, BIG, 0, b), room = card_write(sd, 2 << 20, BIG, 1, b);
+    say(big > 1 || room > 1, "Writes, growing file", "%.2f MB/s in 64 KB pieces, %.2f in 512 KB", grow, big);
+    say(room > 1, "Writes, room set aside", "%.2f MB/s", room);
+    FSUSER_CloseArchive(sd);
     u64 t0 = svcGetSystemTick();
-    FILE *f = fopen("sdmc:/3ds-desktop-test.tmp", "wb");
-    int ok = f != NULL;
-    if (f) {
-        setvbuf(f, NULL, _IONBF, 0);
-        for (int i = 0; i < N && ok; i += B) ok = fwrite(b, 1, B, f) == (size_t)B;
-        ok &= fclose(f) == 0;
+    FILE *f = fopen("sdmc:/3ds-desktop-test.tmp", "rb");
+    u32 got = 0;
+    if (f) { setvbuf(f, NULL, _IONBF, 0); for (size_t n; (n = fread(b, 1, BIG, f)) > 0;) got += n; fclose(f); }
+    say(got > 0, "Reads", "%.1f MB/s", got / 1e6 / since(t0));
+    // one safe save of a small note: write .new, remove the old one, give .new its name
+    double worst = 0, sum = 0;
+    int ok = 1;
+    for (int i = 0; i < 5; i++) {
+        t0 = svcGetSystemTick();
+        f = fopen("sdmc:/3ds-desktop-test.new", "wb");
+        ok &= f != NULL;
+        if (f) { ok &= fwrite(b, 1, 16 << 10, f) == 16 << 10; ok &= fclose(f) == 0; }
+        remove("sdmc:/3ds-desktop-test.tmp");
+        ok &= rename("sdmc:/3ds-desktop-test.new", "sdmc:/3ds-desktop-test.tmp") == 0;
+        double d = since(t0);
+        sum += d;
+        if (d > worst) worst = d;
     }
-    double w = N / 1e6 / since(t0);
-    t0 = svcGetSystemTick();
-    if (ok && (f = fopen("sdmc:/3ds-desktop-test.tmp", "rb"))) {
-        setvbuf(f, NULL, _IONBF, 0);
-        for (int i = 0; i < N && ok; i += B) ok = fread(b, 1, B, f) == (size_t)B;
-        fclose(f);
-    }
-    double r = N / 1e6 / since(t0);
-    // the swap a safe save needs: is a rename over an existing file allowed?
-    f = fopen("sdmc:/3ds-desktop-test.new", "wb");
-    if (f) fclose(f);
-    int swap = rename("sdmc:/3ds-desktop-test.new", "sdmc:/3ds-desktop-test.tmp") == 0;
-    remove("sdmc:/3ds-desktop-test.new");
     remove("sdmc:/3ds-desktop-test.tmp");
+    remove("sdmc:/3ds-desktop-test.new");
     free(b);
-    say(ok, "SD card", ok ? "writes %.1f MB/s, reads %.1f MB/s" : "could not write", w, r);
-    say(-1, "Rename over a file", "%s", swap ? "works" : "refused, so remove first");
+    say(ok && sum / 5 < .25, "One safe save, 16 KB", ok ? "%.0f ms, slowest %.0f ms" : "failed", sum / 5 * 1000, worst * 1000);
 }
 
 static void t_zip(void)
@@ -182,6 +212,7 @@ static void t_windows(void)
     C2D_Init(12288);
     C2D_Prepare();
     C3D_RenderTarget *eye[2] = { C2D_CreateScreenTarget(GFX_TOP, GFX_LEFT), C2D_CreateScreenTarget(GFX_TOP, GFX_RIGHT) };
+    for (int e = 0; e < 2; e++) SCREEN_565(eye[e], GFX_TOP, e ? GFX_RIGHT : GFX_LEFT);
     float cpu = 0, gpu = 0;
     u64 t0 = svcGetSystemTick();
     const int F = 120;
@@ -208,18 +239,19 @@ static void t_windows(void)
     C2D_Fini();
     C3D_Fini();
     gfxSet3D(false);
-    gfxSetScreenFormat(GFX_TOP, GSP_RGB565_OES);
-    gfxSetScreenFormat(GFX_BOTTOM, GSP_RGB565_OES);
     say(fps > 50, "Six full windows in 3D", "%.0f a second (%.1f ms to plan, %.1f to draw)", fps, cpu / F, gpu / F);
 }
 
 // --------------------------------------------------------------------- video
 static void t_video(void)
 {
-    VideoSpeed v;
-    if (!video_speed("romfs:/clip.mpg", &v)) { say(0, "Video", "the clip didn't open"); return; }
-    say(v.decode >= 30, "Video, unpacking only", "%.0f pictures a second, slowest %.0f ms", v.decode, v.worst_ms);
-    say(v.show >= 28, "Video, with colours", "%.0f a second (needs 24 to 30)", v.show);
+    static const struct { const char *name, *path; } v[] = { { "Video", "romfs:/clip.avi" }, { "Video in 3D", "romfs:/clip-3d.avi" } };
+    for (int i = 0; i < 2; i++) {
+        VideoSpeed o;
+        if (!video_speed(v[i].path, &o)) { say(0, v[i].name, "the clip didn't open"); continue; }
+        say(o.fps >= 32, v[i].name, "%.0f pictures a second, slowest %.0f ms (needs 24)", o.fps, o.worst_ms);
+        if (!i) say(o.sound_pct < 15, "Video's sound", "%.0f%% of one core", o.sound_pct);
+    }
 }
 
 // --------------------------------------------------------------------- sound
@@ -273,7 +305,7 @@ static void t_wifi(void)
         long code = 0;
         curl_easy_setopt(c, CURLOPT_URL, sites[i].url);
         curl_easy_setopt(c, CURLOPT_CAINFO, "romfs:/cacert.pem");
-        curl_easy_setopt(c, CURLOPT_USERAGENT, "3DS-Desktop-test/1");
+        curl_easy_setopt(c, CURLOPT_USERAGENT, "3DS-Desktop-test/2");
         curl_easy_setopt(c, CURLOPT_WRITEFUNCTION, swallow);
         curl_easy_setopt(c, CURLOPT_WRITEDATA, &n);
         curl_easy_setopt(c, CURLOPT_ERRORBUFFER, err);
@@ -307,7 +339,7 @@ int report_save(void)
 {
     FILE *f = fopen("sdmc:/3ds-desktop-test.txt", "w");
     if (!f) return 0;
-    fprintf(f, "3DS Desktop TEST 1, results\n\n");
+    fprintf(f, "3DS Desktop TEST 2, results\n\n");
     for (int i = 0; i < nlines; i++)
         fprintf(f, "%s %-26s %s\n", lines[i].ok == 1 ? "[good]" : lines[i].ok == 0 ? "[look]" : "[fact]", lines[i].what, lines[i].got);
     return fclose(f) == 0;
