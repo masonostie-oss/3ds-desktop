@@ -4,7 +4,8 @@ A proper little OS for an original (not New) 3DS XL that is already modded: wind
 games, video, a code editor, the web and PopPol, across two screens. The follow-up to
 [DSi Desktop](https://github.com/masonostie-oss/dsi-desktop).
 
-**Status:** designed and planned, and tried on the real XL with a small test app. The desktop itself isn't built yet.
+**Status:** designed and planned, and tried on the real XL with a small test app. The desktop itself isn't built yet. It starts as an ordinary program; the goal is that
+the HOME button opens it, with only files on the SD card.
 
 ![DSi Desktop beside the 3DS Desktop mockup](mockups/screens/00-next-to-dsi-desktop.png)
 
@@ -19,7 +20,7 @@ games, video, a code editor, the web and PopPol, across two screens. The follow-
 | [docs/HARDWARE.md](docs/HARDWARE.md) | What the 3DS can do: checked, wrong before, and still to measure |
 | [docs/HOME-MENU.md](docs/HOME-MENU.md) | How HOME can open our desktop, what it costs, and the way back |
 | [docs/CHAT.md](docs/CHAT.md) | The conversation it all came from, word for word |
-| [mockups/](mockups/) | 19 mockups. Open `mockups/index.html`, or look in `mockups/screens/` |
+| [mockups/](mockups/) | 21 mockups. Open `mockups/index.html`, or look in `mockups/screens/` |
 | [hwtest/](hwtest/) | The test app for the real 3DS, now TEST 2 |
 | [tools/for-theater.py](tools/for-theater.py) | Makes a film or a whole season fit Theater |
 

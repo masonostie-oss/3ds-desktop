@@ -54,13 +54,13 @@ On [GBAtemp](https://gbatemp.net/threads/how-possible-is-a-3ds-home-menu-and-fir
 | Switching on | HOME Menu first, then us | Straight to us |
 | After a 3DS game | Nintendo's menu | Our desktop |
 | DS and GBA games | HOME works as it does today. They run outside the 3DS system | The same |
-| Memory for us | 64 MB, all ours | About 38 MB, next to a paused game. About 22 MB while one of the few very big games runs |
+| Memory for the desktop | 64 MB, all ours | About 38 MB, next to a paused game. About 22 MB while one of the few very big games runs |
 | If we crash | Back to Nintendo's menu | The console stops, and has to be switched off |
 
 ## What it costs
 
-- **Memory.** Luma's own sums give the menu 38 MB of the 44, and keep 6 for Nintendo's keyboard and other small screens that games open. The desktop itself was planned at 26 MB and fits. It has to fit in **20 MB** to stay under the big games too. Video, the NES and Game Boy, PopPol's story model and his adventure don't fit beside it.
-- **So the big things become programs of their own,** which the desktop starts. That also keeps them free to use 64 MB. The price: the console runs one such program at a time, so starting Theater closes a paused game. The desktop asks first.
+- **Memory.** Luma's own sums give the menu 38 MB of the 44, and keep 6 for Nintendo's keyboard and other small screens that games open. The desktop has to fit in **20 MB** to stay under the big games too. Video, the NES and Game Boy, and the adventure with its story model don't fit beside it, or shouldn't be able to crash it.
+- **So the big things become programs of their own,** which the desktop starts. That also keeps them free to use 64 MB. The price: the console runs one such program at a time, so playing a film closes a paused game. The desktop asks first. What you see is in DESIGN.md, under "One desktop, and a few big programs".
 - **Duties of Nintendo's menu that become ours:** starting and closing games, pausing, sleep when the lid shuts, the power button, switching to another game when one asks for it, cartridges, a card pulled out, and the restart that the biggest games need.
 - **Things of Nintendo's menu that go away** while ours is in place: its themes and folders, notifications, the friends list, game notes and the small web browser over a game. System Settings, the eShop and Nintendo's keyboard are programs of their own, and we can start them. The eShop still gives back old purchases and updates.
 - **Time.** This is the biggest single risk in the plan. Getting games to pause, sleep and come back without fail is most of it.
@@ -79,25 +79,18 @@ On [GBAtemp](https://gbatemp.net/threads/how-possible-is-a-3ds-home-menu-and-fir
 
 1. **Build 1, as an ordinary program.** Same desktop, built to the rules below. It runs from the Homebrew Menu, then at power-on.
 2. **The HOME test, right after build 1.** One bare screen in HOME's place, made by us, with only this: show a picture, list games, start one, HOME back, go on with it, close it, lid, power button. First on the PC, then on the XL, **only when Mason says so** and with the way back in hand.
-3. **It passes:** the desktop moves there once Drives, Notebook and Arcade are solid. Both ways of starting stay, as two files from the same code.
+3. **It passes:** the desktop moves there as build 4c, once Drives, Notebook, Arcade, Theater and the consoles are solid, and again only when Mason says so. Both ways of starting stay, as two files from the same code.
    **It fails on something we can't fix:** we stay at power-on, with the same desktop. Nothing built is lost.
 4. **Not planned:** other memory modes, trimmed system modules, a changed Luma.
 
 ## What build 1 does differently
 
-1. **The core doesn't know where it runs.** Starting, pausing, coming back, sleep and switching off go through six calls in `plat.h`, with one file for each place: program, HOME Menu, PC test.
+1. **The core doesn't know where it runs.** Starting, pausing, coming back, sleep and switching off go through six calls, with one file for each place: program, HOME Menu, PC test (see PLAN.md).
 2. **20 MB, always.** The core sets its own limit there even while 64 is free, and the PC test fails above it.
 3. **Pausing is normal, not special.** On pause the core lets go of the screen and the sound completely. On return it builds every picture again. The PC test does this at random moments.
-4. **Big things are separate `.3dsx` files** in `3ds/3ds-desktop/parts/`: the video player, each built-in console, the story model and the adventure. The same files work in both places. Starting one is the same call as starting a game.
-5. **One call starts anything:** a part, homebrew, a 3DS title, a DS game.
+4. **Big things are separate `.3dsx` files** in `3ds/3ds-desktop/big/`: the film player, each built-in console, and the adventure with its story model. The same files work in both places. They come with builds 4, 4b and 9; build 1 only keeps the door for them.
+5. **One call starts anything:** a program of ours, homebrew, a 3DS title, a DS game.
 6. **The core never ends by itself,** and nothing in it may wait for ever on the card or the network.
 7. **The start counter** from the way back is in from the first build.
 
-## Good ideas from the blueprint that go in either way
-
-- **One file for all game icons,** read in one go at the start, and only redone when games come or go. Reading hundreds of small files would be slow, and TEST 1 showed the card likes big reads.
-- **One picture for icons, letters and the pointer,** kept in the graphics memory. Already our plan.
-- **A "paused game" sign** in the menu bar, which takes you back with one tap.
-- **A small window with what is running and how much memory is left,** in Settings.
-- **Desks (workspaces).** Three desks to put windows on. Worth trying after build 1, on a button that is still free, since L clicks and L with R takes a screenshot.
-- **Left out:** bringing windows back after a restart. Mason wants a fresh desktop each time.
+The blueprint's good ideas that don't depend on HOME, and the ones left out, are listed with the reasons in DESIGN.md, under "Ideas from others".
