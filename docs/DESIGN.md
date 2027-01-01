@@ -155,7 +155,7 @@ that says which app opens which kind of file.
 
 These rules come from DSi Desktop 1.2 and hold for every app.
 
-1. A file is written beside the old one first, as `name.part`. Only when it is whole it becomes `name.new`, the old one is removed, and it gets the real name. The XL refuses to rename over a file that exists, so there is a moment with only `name.new` on the card. Opening a folder looks for that and puts it right. A half-written file never replaces a whole one.
+1. A file is written beside the old one first, as `name.3dd-part`. Only when it is whole it becomes `name.3dd-new`, the old one is removed, and it gets the real name. The XL refuses to rename over a file that exists, so there is a moment with only `name.3dd-new` on the card. Opening a folder looks for that and puts it right. A half-written file never replaces a whole one.
    Every file gets its whole room on the card before the first byte. That is 13 times as fast and more on the XL (TEST 2), and a full card is known at the start and not halfway. Saving still happens beside everything else, with "Saving" in the title bar.
 2. Anything unsaved asks before it goes, on the bottom screen.
 3. Notebook and Code keep a backup a few seconds after you stop typing. It is offered back only after a crash or a power cut.

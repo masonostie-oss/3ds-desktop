@@ -130,7 +130,7 @@ void out_drop(Out *o);                          // stopped or failed: nothing is
 
   - When the size isn't known (a zip, a recording, a page from the Web), it takes 4 MB at a time and cuts the rest off at the end.
   - **Too full is known at the start,** not halfway: no room, no first byte.
-  - While it is being written the file is called `name.part`. With its room set aside an unfinished file has the full size already, so size can't tell a whole one from a broken one. The name does.
+  - While it is being written the file is called `name.3dd-part`. With its room set aside an unfinished file has the full size already, so size can't tell a whole one from a broken one. The name does.
   - Logs and `back.txt` are written in one go as well. Nothing is ever added to the end of a file on the card.
 - **Turns, and few threads:** copying, zipping and emptying the Trash do a small step each frame. Real threads are for these only:
 
@@ -144,7 +144,7 @@ void out_drop(Out *o);                          // stopped or failed: nothing is
 In the HOME Menu's place the processors are shared out differently. 1H measures how, before anything leans on it.
 - **Lua on a leash:** a program in Code gets 2 MB and is stopped after half a second without drawing or asking for input. It can't freeze the desktop.
 
-- **Safe saving:** write `name.part`, close it, call it `name.new`, remove the old one, give it its name. Leftovers, when a folder opens: a `.new` is always whole, so it gets its name back; a `.part` never is, so it goes. The PC test stops it at every step and checks that one whole copy is always there. It also refuses to let a file grow, so a slow write shows up on the PC.
+- **Safe saving:** write `name.3dd-part`, close it, call it `name.3dd-new`, remove the old one, give it its name. Leftovers, when a folder opens: a `.3dd-new` is always whole, so it gets its name back; a `.3dd-part` never is, so it goes. The endings are our own, so a file of yours that happens to end in `.part` is never touched. The PC test stops it at every step and checks that one whole copy is always there. It also refuses to let a file grow, so a slow write shows up on the PC.
 - **Memory.** The desktop is meant to take the HOME Menu's place later, where there is less of it ([HOME-MENU.md](HOME-MENU.md)). So it is planned in two halves:
 
 | The core, always there | At most |
@@ -194,7 +194,7 @@ The Convert tab is work for the Studio X project, and can happen any time before
 | Six windows in 3D don't reach 60 | The first days of build 1 | The list under "Six windows at 60", before any app is built |
 | Setting room aside is slow for big files, or on a nearly full card | Build 1 | Smaller steps, a bar, and a Stop. Small saves don't notice |
 | The Game Boy is too slow: about 65 by the sums, and 60 needed | A bare test before build 4b | Draw every second picture at full game speed. If that isn't enough, start a good emulator instead |
-| Cutting the power between removing the old file and renaming the new one | Build 2 | The leftover `.new` is found and put back. The PC test tries exactly that |
+| Cutting the power between removing the old file and renaming the new one | Build 2 | The leftover `.3dd-new` is found and put back. The PC test tries exactly that |
 | An emulator of someone else's changes how it is started | Build 3 | Each one is a few lines in a text file: where it is, and whether it takes a game's name |
 | A part under the LGPL is used wrongly | Before 1.0 | Fixed versions, a script that fetches them, notices in THIRD-PARTY.md, no changes hidden |
 | Until the move: HOME, then another game, ends us without warning | Build 2 | The backup on HOME. Tested by doing exactly that |
