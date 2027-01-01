@@ -1,26 +1,48 @@
 # What an original 3DS XL can do
 
-Checked on 2027-01-01. **Checked** means a source or its code says so. **Measured** means TEST 1
-ran it on Mason's own 3DS XL that day. **On a real XL** means it is still open; [TEST 2](../hwtest/) answers those.
+Checked on 2027-01-01. **Checked** means a source or its code says so. **Measured** means TEST 1 or [TEST 2](../hwtest/)
+ran it on Mason's own 3DS XL that day. **On a real XL** means it is still open.
 
-## What TEST 1 measured
+## What the tests measured
+
+Where both tests asked the same, this is TEST 2's answer. They agree within 5%, apart from writing to the card.
 
 | | On the real XL | In the emulator | What it changes |
 |---|---|---|---|
-| Memory | 64 MB, 60 of it really free in two halves: 30 ordinary, 30 for screen and sound | 96 MB | Enough for the big programs, as long as no single thing wants more than 30. The desktop itself stays under 20 in all, for the HOME Menu's place |
-| SD card, reading | 7.5 MB a second | | Plenty. A film needs 0.1 |
-| SD card, writing | **0.1 MB a second** | 30 and up | Saving goes on a thread with a sign. TEST 2 finds out if it is the card or the way a file grows |
-| Renaming over a file | **Refused** | Works | Safe saves remove the old file first, and look for a leftover `.new` |
-| Zip | packs 0.3, unpacks 11.5 MB a second | 1.2 and 17.8 | Packing a big folder takes a while: a bar, and a Stop |
-| Six full windows in 3D | 44 a second (5.8 ms to plan, 14.8 to draw) | 60 | Draw only what changed. Windows that are covered aren't drawn |
-| Video, TEST 1's player | Unpacks 30 a second, slowest picture 115 ms, **19 a second with colours** | 41 and 31 | Not enough for 24. A new player, below |
-| Little sums, one core and both | 63 and 107 million a second | 86 and 156 | A 15M story model: about 7 pieces of words a second at best |
+| Memory | 64 MB, 58 to 60 of it really free in two halves: about 29 ordinary, 30 for screen and sound | 96 MB | Enough for the big programs, as long as no single thing wants more than about 28. The desktop itself stays under 20 in all, for the HOME Menu's place |
+| The card | 63.8 GB, 16.3 free, handed out in pieces of 32 KB | | The season, two films and a 3D film (5.6 GB) fit without removing a game |
+| SD card, reading | 7.6 MB a second | | Plenty. A film needs 0.1 |
+| SD card, writing a file that grows | **0.02 MB a second** in 64 KB steps, **0.34** in 512 KB steps | 30 and up | Never done. See "Writing to the card" |
+| SD card, writing with the room set aside first | **4.56 MB a second** | | The one way everything is written |
+| One safe save of 16 KB | 94 ms, slowest 102 | | A note saves in a blink, but it is six frames, so it stays on its own thread |
+| Renaming over a file | **Refused** | Works | Safe saves remove the old file first |
+| Zip | packs 0.3, unpacks 11.5 MB a second | 1.2 and 17.8 | Packing a big folder takes a while: a bar, and a Stop. Films, music and pictures go in as they are, since they don't get smaller |
+| Six full windows in 3D, all drawn fresh | **46 a second** (5.8 ms to plan, 14.9 to draw) | 60 | Each window is drawn once and kept. See PLAN.md, "Six windows at 60" |
+| Video, unpacking only | **64 a second**, slowest picture 28 ms | 108 | 2.7 times what a film needs |
+| Video in 3D, unpacking only | **50 a second**, slowest picture 38 ms | 85 | Twice what a film needs |
+| The video's sound | 11% of one core | 6% | Fine |
+| Little sums, one core and both | 63 and 108 million a second | 86 and 156 | A 15M story model: about 7 pieces of words a second at best |
 | Second processor | 80% of it may be borrowed | | Sound gets it |
-| Sound, TWiLight Menu++ | Ready, installed | | DS games can start |
-| Wi-Fi | Was off | | Web tests again in TEST 2 |
+| Games and apps | 36 on the card, TWiLight Menu++ installed, sound chip ready | | DS games can start |
 
-**A rule of thumb from this:** the real XL does about 0.73 of what the emulator does, for work the processor does alone.
-Mason's words on the feel: the Circle Pad is much nicer than the touch pad, touch speed 2 is nice, 3D depth 1 is good.
+**Two rules of thumb from this:** the real XL does about 0.73 of what the emulator does for plain sums, and about **0.6** for work that moves a lot of
+memory, like video. For emulators, count on 0.6.
+Mason's words on the feel in TEST 1: the Circle Pad is much nicer than the touch pad, touch speed 2 is nice, 3D depth 1 is good.
+
+## Writing to the card
+
+TEST 1 wrote at 0.1 MB a second. It isn't the card: the same card takes 4.56 as soon as the file gets its full size before the first byte goes in. Same data, same 512 KB steps,
+**13 times as fast**, and over 200 times as fast as small steps. What costs the time is the file growing. Why that is so slow isn't known, and it doesn't matter as long as no file grows.
+
+What that means in practice, worked out from the numbers:
+
+| | Growing in small steps | Room set aside |
+|---|---|---|
+| A screenshot, 0.3 MB | about 15 seconds | well under half a second |
+| A song, 5 MB | about 4 minutes | about a second |
+| Copying an episode on the card, 150 MB | | about a minute, reading included |
+
+Tried with files of 2 MB. Bigger ones, and cutting off room that wasn't needed, are measured in build 1.
 
 ## What the first plan got wrong or missed
 
@@ -41,7 +63,7 @@ Mason's words on the feel: the Circle Pad is much nicer than the touch pad, touc
 |---|---|---|
 | Processor | Two ARM11 cores, 268 MHz. The second belongs to the system, and an app may borrow a share of it | Checked |
 | Memory | 128 MB. A program gets 64. The HOME Menu's place gets about 38 of the system's 44, and about 22 beside the biggest games | Checked ([Luma's settings](https://3ds.hacks.guide/assets/config.ini), [3dbrew](https://www.3dbrew.org/wiki/Memory_map)) |
-| Picture memory | 6 MB | Checked |
+| Picture memory | 6 MB. The GPU can only draw into this kind, and reads pictures from either ([said by citro3d's maker](https://devkitpro.org/viewtopic.php?p=17091)). The system's own screens use parts of it ([3dbrew](https://www.3dbrew.org/wiki/Memory_map)) | Checked. How much is ours beside a paused game: build 1H |
 | Top screen | 400 x 240, or 800 x 240 flat, or 3D. Never 800 and 3D together | Checked (libctru) |
 | Bottom screen | 320 x 240, one touch at a time, pressure type | Checked |
 | Dot size on an XL | About 3.8 dots to a millimetre, close to a DSi's 3.9 | Worked out from the screen sizes |
@@ -61,27 +83,28 @@ From the existing [3DS player's own table](https://github.com/Core-2-Extreme/Vid
 | H.265 | 256 x 144 at 10 |
 
 TEST 1's player (pl_mpeg, plain C) was too slow on the real XL. So FFmpeg itself was built for the 3DS, with only its
-MPEG-4 and MP3 parts, and timed in the emulator with the same clip:
+MPEG-4 and MP3 parts, and timed with the same clip:
 
-| Ten seconds of our clip, in the emulator | Pictures a second | On the XL, by the rule of thumb |
+| Ten seconds of our clip, unpacking only | Pictures a second, in the emulator | On the XL, measured |
 |---|---|---|
-| pl_mpeg, MPEG-1, 400 x 240 | 41 | 30 (measured) |
-| **FFmpeg, MPEG-4, 400 x 240** | **108** | about 78 |
-| **FFmpeg, MPEG-4 in 3D, two eyes of 400 x 168** | **85** | about 60 |
-| MP3 sound | 6% of one core | about 8% |
+| pl_mpeg, MPEG-1, 400 x 240 | 41 | 30 |
+| **FFmpeg, MPEG-4, 400 x 240** | **108** | **64** |
+| **FFmpeg, MPEG-4 in 3D, two eyes of 400 x 168** | **85** | **50** |
+| MP3 sound | 6% of one core | 11% of one core |
 
 A film needs 24, a show 24 or 30. The colours are done by the console's own colour chip (Y2R), and the picture is put on the
-screen by the GPU, so neither costs the processor much. **On a real XL:** TEST 2 plays both clips and counts late pictures.
+screen by the GPU, so neither costs the processor much. Even the slowest single picture, 38 ms in 3D, is shorter than a film's 42 ms, and the player
+works a few pictures ahead. A show at 30 leaves less to spare in 3D, where that one picture is longer than its turn. TEST 2 plays both clips and counts late pictures. The fine-tuning of picture and sound comes with build 4, as Mason chose.
 It also plays any `.avi` from `sd:/Videos` that [tools/for-theater.py](../tools/for-theater.py) made.
 
 What this is not: H.264 and H.265 stay too slow on an old XL, so a file from a phone or the web always has to be converted first.
 
 ## Older consoles
 
-| | Speed in the emulator, with sound (60 needed) | On the XL, by the rule of thumb | Licence |
+| | Speed in the emulator, with sound (60 needed) | On the XL, at 0.6, a guess | Licence |
 |---|---|---|---|
-| NES, QuickNES | 380 to 580 | 280 and up | LGPL 2.1 or later. Newer files in its repo carry no notice, so the version is fixed before them |
-| Game Boy and Color, Walnut-CGB | 110 | about 80 | MIT |
+| NES, QuickNES | 380 to 580 | 220 and up | LGPL 2.1 or later. Newer files in its repo carry no notice, so the version is fixed before them |
+| Game Boy and Color, Walnut-CGB | 110 | **about 65, so tight** | MIT |
 
 Others were read about, not tried: the makers of [emus3ds](https://github.com/bubble2k16/emus3ds) say their NES runs almost every game at full speed on an old
 3DS, and their Mega Drive and PC Engine are tuned for it.
@@ -89,7 +112,7 @@ Others were read about, not tried: the makers of [emus3ds](https://github.com/bu
 
 ## A tiny brain
 
-A 15-million-number story model needs about 15 million sums for each piece of a word. The XL manages 107 million a second
+A 15-million-number story model needs about 15 million sums for each piece of a word. The XL manages 108 million a second
 with both cores, so about 7 pieces a second at best, more likely 4 or 5 in real use. That is a slow reading pace, in about 15 MB of
 memory. Good enough to try last, and not something to lean on: PopPol's hand-written stories come first.
 
@@ -120,12 +143,11 @@ memory. Good enough to try last, and not something to lean on: PopPol's hand-wri
 
 ## Still to measure
 
-Run [TEST 2](../hwtest/) once. It answers these:
+TEST 2 answered the card, its size, the video's speed and the sums. What is left:
 
-1. Do the flat and the 3D clip play without late pictures, and does the sound hold?
-2. Does a real episode, made with the converter, look and sound right?
-3. Why is the card slow to write: the card, or how a file grows? How long does one safe save of a note take?
-4. How big is the card, and how much is free?
-5. How much speed does a NES game leave over?
-6. Do secure sites answer? (Wi-Fi on, please.)
-7. Which font is nicer on the real screen, ours or Ostie Works'?
+1. Are any pictures late while a clip plays, and does the sound hold? The speed is there; the fine-tuning by eye and ear is part of build 4.
+2. Does a real episode, made with the converter, look and sound right? TEST 2, or build 4.
+3. How much speed does a NES game leave over? TEST 2, or build 4b. The Game Boy is tight by the sums, so it is tried on the XL before its player is built.
+4. Do secure sites answer? TEST 2 with Wi-Fi on. Its lines come after the ones in the photo. Needed by build 5.
+5. Which font is nicer on the real screen, ours or Ostie Works'? TEST 2's looks, with Y. Needed by build 1.
+6. Six windows at 60, big files written with their room set aside, and the memory it all takes: build 1.

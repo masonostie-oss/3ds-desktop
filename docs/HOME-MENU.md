@@ -59,6 +59,7 @@ On [GBAtemp](https://gbatemp.net/threads/how-possible-is-a-3ds-home-menu-and-fir
 
 ## What it costs
 
+- **Picture memory.** The GPU draws only into its own 6 MB, and a paused game may still own part of it. The desktop keeps to about 0.8 MB there and everything else in ordinary memory (PLAN.md). 1H checks that the paused game's picture survives.
 - **Memory.** Luma's own sums give the menu 38 MB of the 44, and keep 6 for Nintendo's keyboard and other small screens that games open. The desktop has to fit in **20 MB** to stay under the big games too. Video, the NES and Game Boy, and the adventure with its story model don't fit beside it, or shouldn't be able to crash it.
 - **So the big things become programs of their own,** which the desktop starts. That also keeps them free to use 64 MB. The price: the console runs one such program at a time, so playing a film closes a paused game. The desktop asks first. What you see is in DESIGN.md, under "One desktop, and a few big programs".
 - **Duties of Nintendo's menu that become ours:** starting and closing games, pausing, sleep when the lid shuts, the power button, switching to another game when one asks for it, cartridges, a card pulled out, and the restart that the biggest games need.

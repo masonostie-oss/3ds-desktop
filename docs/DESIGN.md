@@ -30,7 +30,7 @@ The rest is a proposal, filled in so that building can start, and any of it can 
 
 - The arrows belong above the keyboard, not in a corner pad.
 - Unsaved work always asks, every time.
-- The desktop starts fresh. Icons, shortcuts and settings are kept; open windows aren't.
+- After switching off, the desktop starts fresh. Icons, shortcuts and settings are kept; open windows aren't. After a film or a built-in console game they come back.
 
 The first version of this file listed "open windows not restored" as a weak spot to fix. That went
 against the last line, so it is out.
@@ -66,7 +66,7 @@ The HOME Menu's place has less memory than a game gets, so the desktop itself st
 What you see:
 
 - **Opening one** looks like opening anything else: press Play, the screen shows its name for a moment, and it runs.
-- **Leaving one** brings you back to the shelf you came from, on the same episode or game. Until the move, your other windows are closed by then (see the open question at the end). After it they simply stay.
+- **Leaving one** brings you back to the shelf you came from, on the same episode or game, with your other windows where you left them, unsaved text included. Until the move the desktop puts them back itself; after it they simply stay open.
 - **The 3DS runs one big thing at a time.** Once HOME is ours, a paused 3DS game counts too. So opening a film with a game paused asks first: go back and save, close it, or cancel. It never closes a game by itself.
 - **Before the desktop hands over the screen,** it saves the backups. A copy or a zip that is still busy finishes first, or you stop it.
 - HOME works in them as in a game, so a film can wait while you write something down.
@@ -148,15 +148,15 @@ Version 1 is the first six, as proposed in the chat. The file manager is **Drive
 Mason dropped MP3 and secure websites from DSi Desktop. They are proposed again here only because the 3DS does both
 with ready-made parts, and both come after version 1.
 
-**Zip** keeps standard `.zip` underneath, so the files open anywhere. **Open with** is a list in Settings
+**Zip** keeps standard `.zip` underneath, so the files open anywhere. Films, music and pictures go in unsqueezed: they don't get smaller, and squeezing runs at only 0.3 MB a second. **Open with** is a list in Settings
 that says which app opens which kind of file.
 
 ## Nothing gets lost
 
 These rules come from DSi Desktop 1.2 and hold for every app.
 
-1. A file is written as `name.new` first. Then the old one is removed, and `.new` gets its name. The XL refuses to rename over a file that exists (TEST 1), so there is a moment with only `name.new` on the card. Opening a folder looks for that: a whole `.new` with no partner gets its name back. A half-written file never replaces a whole one.
-   Saving is work for a thread, with "Saving" in the title bar, since TEST 1 measured the card at only 0.1 MB a second. Big files get their room set aside first.
+1. A file is written beside the old one first, as `name.3dd-part`. Only when it is whole it becomes `name.3dd-new`, the old one is removed, and it gets the real name. The XL refuses to rename over a file that exists, so there is a moment with only `name.3dd-new` on the card. Opening a folder looks for that and puts it right. A half-written file never replaces a whole one.
+   Every file gets its whole room on the card before the first byte. That is 13 times as fast and more on the XL (TEST 2), and a full card is known at the start and not halfway. Saving still happens beside everything else, with "Saving" in the title bar.
 2. Anything unsaved asks before it goes, on the bottom screen.
 3. Notebook and Code keep a backup a few seconds after you stop typing. It is offered back only after a crash or a power cut.
 4. Deleting means the Trash. Emptying it asks.
@@ -200,6 +200,8 @@ Until then: start with 2, move to 1 when you like it. Both are the same file. Th
 | A 2-hour film | 0.7 GB | 0.4 GB |
 | A 2-hour film in 3D | 1.0 GB | 0.6 GB |
 
+**Mason's card** is 64 GB with 16.3 GB free, next to 36 installed games and apps (TEST 2). The first row below fits today, with about 10 GB left over, and taking games off makes more room if it's ever needed. For an empty card:
+
 | The card | 32 GB (about 31 to use) | 64 GB (about 62 to use) |
 |---|---|---|
 | A season, two films, one 3D film | 5.6 GB | 5.6 GB |
@@ -207,10 +209,10 @@ Until then: start with 2, move to 1 when you like it. Both are the same file. Th
 | The desktop, notes, music, pictures | 3 GB | 3 GB |
 | **Left for 3DS games** | **about 18 GB** | **about 49 GB** |
 
-A 3DS game takes from under 1 to about 4 GB. TEST 2 reads the real size of the card and what is free.
+A 3DS game takes from under 1 to about 4 GB.
 
-**The format** is now MPEG-4 in an `.avi`, with MP3 sound, unpacked by FFmpeg's own decoder. In the emulator that is about
-2.5 times as fast as the player in TEST 1 (see HARDWARE.md). Black bars are never stored: a 16:9 film is 400 x 224, an old 4:3 show is 320 x 240.
+**The format** is now MPEG-4 in an `.avi`, with MP3 sound, unpacked by FFmpeg's own decoder. On the XL it unpacks 64 pictures a second,
+more than twice TEST 1's player (see HARDWARE.md). Black bars are never stored: a 16:9 film is 400 x 224, an old 4:3 show is 320 x 240.
 
 **The shelf is in the desktop, the player is a program of its own.** It notes where you are when you pause or stop, and once a minute, so a dead battery costs a minute at most.
 
@@ -218,7 +220,7 @@ A 3DS game takes from under 1 to about 4 GB. TEST 2 reads the real size of the c
 falls behind, a picture is left out and the sound never breaks. That was TEST 1's mistake: both took turns in one loop.
 
 **3D films** hold both eyes, one above the other, the left eye on top. Each eye gets the whole picture, at full width. The XL
-then unpacks twice as many dots, and TEST 2 has a clip to judge it by. With the slider down you see the left eye only.
+then unpacks more dots, and still manages 50 a second where 24 are needed (TEST 2). With the slider down you see the left eye only.
 
 **Making the files:** [tools/for-theater.py](../tools/for-theater.py) does one file, or a whole season at once, and sorts out the shape by itself.
 A Convert tab in Studio X can use the same settings later.
@@ -245,7 +247,7 @@ doesn't. Either way the game sits on a shelf and one press plays it.
 | Console | How | Why |
 |---|---|---|
 | **NES** | Built in, as a player of ours around QuickNES | 6 times the speed it needs in the emulator. LGPL, so it stays a separate part, and our code stays MIT |
-| **Game Boy, Game Boy Color** | Built in, as a player of ours around Walnut-CGB | MIT. Close to twice the speed it needs |
+| **Game Boy, Game Boy Color** | Built in, as a player of ours around Walnut-CGB | MIT. In the emulator close to twice the speed it needs, but tight on the XL by the sums, so it is tried there first |
 | **Mega Drive, Master System, Game Gear** | Start PicoDrive, from [emus3ds](https://github.com/bubble2k16/emus3ds) | Tuned for the old 3DS. CD games are slower |
 | **PC Engine** | Start TemperPCE, from the same | About full speed |
 | **Game Boy Advance** | Through TWiLight Menu++, as planned | The DS side of the console does this better than any emulator on the 3DS side |
@@ -266,7 +268,7 @@ Looked at on 2027-01-01. Ideas only: no code and no art was taken. "Blueprint" i
 |---|---|---|
 | The next window is the last one you used, and small ones are in the list too | FRANK OS, and every PC | X button |
 | Come back after a crash with a note of what happened, not a frozen screen | FRANK OS, and our own DSi Desktop 1.2 | Build 1 |
-| The desktop is there again after a program | SylphideOS | You land on the shelf you came from. After a restart it is fresh, as you chose |
+| The desktop is there again after a program | SylphideOS | You land on the shelf you came from, with your windows back after our own programs. After a restart it is fresh, both as you chose |
 | Folders on the game shelf, and sorting by last played | uLaunch for the Switch | Build 3 |
 | A theme may bring its own sounds | uLaunch | One short list a theme, with sounds optional |
 | Add-ons as small scripts | Sunshell for the 3DS | Lua files in `apps/` show up in Spaces, build 6 |
@@ -323,7 +325,6 @@ A program of its own, opened from PopPol or Arcade. It uses both screens and the
 
 | Question | Pick |
 |---|---|
-| Until the move, a film or a NES game closes the desktop for a while. Should your other windows come back after it? After switching off it stays a fresh desktop either way | Yes, put them back. It is what happens by itself once HOME is ours, so it would feel the same before and after |
 | Window titles in OW Sys 16, or in the same small font as the rest | OW Sys 16, if it looks good on the XL (TEST 2, press Y in the looks) |
 | A search key for PopPol, from Tavily | Decide at build 5. Without one he still has Wikipedia |
 
