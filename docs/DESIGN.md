@@ -30,7 +30,7 @@ The rest is a proposal, filled in so that building can start, and any of it can 
 
 - The arrows belong above the keyboard, not in a corner pad.
 - Unsaved work always asks, every time.
-- The desktop starts fresh. Icons, shortcuts and settings are kept; open windows aren't.
+- After switching off, the desktop starts fresh. Icons, shortcuts and settings are kept; open windows aren't. After a film or a built-in console game they come back.
 
 The first version of this file listed "open windows not restored" as a weak spot to fix. That went
 against the last line, so it is out.
@@ -66,7 +66,7 @@ The HOME Menu's place has less memory than a game gets, so the desktop itself st
 What you see:
 
 - **Opening one** looks like opening anything else: press Play, the screen shows its name for a moment, and it runs.
-- **Leaving one** brings you back to the shelf you came from, on the same episode or game. Until the move, your other windows are closed by then (see the open question at the end). After it they simply stay.
+- **Leaving one** brings you back to the shelf you came from, on the same episode or game, with your other windows where you left them, unsaved text included. Until the move the desktop puts them back itself; after it they simply stay open.
 - **The 3DS runs one big thing at a time.** Once HOME is ours, a paused 3DS game counts too. So opening a film with a game paused asks first: go back and save, close it, or cancel. It never closes a game by itself.
 - **Before the desktop hands over the screen,** it saves the backups. A copy or a zip that is still busy finishes first, or you stop it.
 - HOME works in them as in a game, so a film can wait while you write something down.
@@ -266,7 +266,7 @@ Looked at on 2027-01-01. Ideas only: no code and no art was taken. "Blueprint" i
 |---|---|---|
 | The next window is the last one you used, and small ones are in the list too | FRANK OS, and every PC | X button |
 | Come back after a crash with a note of what happened, not a frozen screen | FRANK OS, and our own DSi Desktop 1.2 | Build 1 |
-| The desktop is there again after a program | SylphideOS | You land on the shelf you came from. After a restart it is fresh, as you chose |
+| The desktop is there again after a program | SylphideOS | You land on the shelf you came from, with your windows back after our own programs. After a restart it is fresh, both as you chose |
 | Folders on the game shelf, and sorting by last played | uLaunch for the Switch | Build 3 |
 | A theme may bring its own sounds | uLaunch | One short list a theme, with sounds optional |
 | Add-ons as small scripts | Sunshell for the 3DS | Lua files in `apps/` show up in Spaces, build 6 |
@@ -323,7 +323,6 @@ A program of its own, opened from PopPol or Arcade. It uses both screens and the
 
 | Question | Pick |
 |---|---|
-| Until the move, a film or a NES game closes the desktop for a while. Should your other windows come back after it? After switching off it stays a fresh desktop either way | Yes, put them back. It is what happens by itself once HOME is ours, so it would feel the same before and after |
 | Window titles in OW Sys 16, or in the same small font as the rest | OW Sys 16, if it looks good on the XL (TEST 2, press Y in the looks) |
 | A search key for PopPol, from Tavily | Decide at build 5. Without one he still has Wikipedia |
 

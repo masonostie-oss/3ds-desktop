@@ -100,6 +100,10 @@ the backups, let go of screen and sound, start it.
 **Coming back:** a program of ours writes `3ds/3ds-desktop/back.txt` with three lines: who it was, what it had open, and where it stopped. The desktop reads it once at
 its start, opens that shelf on that item, and removes it. When it is missing, the desktop starts fresh. Someone else's homebrew writes none, so it lands on a fresh desktop.
 
+**The other windows come back too** (Mason's choice), until the move makes this unneeded. Just before `run` starts a program of ours, the desktop writes `3ds/3ds-desktop/windows.txt`: one line for each window, back to front,
+with its app, its file, its place and size, and how far it was scrolled. Unsaved text comes from the backups `run` has just written, and still counts as unsaved. At its start the desktop uses the list only if `back.txt` is there too, and removes both before it opens anything.
+So switching off in the middle of a film still gives a fresh desktop, and a window that crashes can't come back forever. A file that is gone is skipped.
+
 **Where it runs** is hidden behind six calls in `plat.h`, with one file each for the program, the HOME Menu's place and the PC test: `begin`, `pause`, `resume`, `sleep`, `low_battery`, `end`.
 
 ## How it runs
@@ -143,8 +147,8 @@ The parts of the core are a plan, not a measurement. Build 1 measures them. Some
 | **1. Shell** | Menu bar, windows you can move, resize and snap, the deck with Keys, App and Spaces, Circle Pad pointer, 3D depth, questions, Settings, themes, house corners, screenshots, a crash screen, the plain page after two bad starts, PC test. Built to the rules in HOME-MENU.md: under 20 MB, paused at any moment | Two windows side by side feel good, six open ones in 3D stay at 60, ten minutes of random input with random pauses on the PC finds nothing, and the memory it really uses is in the table above |
 | **1H. HOME test** | One bare screen in the HOME Menu's place: start a game, HOME back, go on, close, lid, power. It also measures the memory, the processors and the sound there. Only when Mason says so | It does all of that twenty times in a row on the XL, and the way back was tried first |
 | **2. Drives and Notebook** | Both apps, Trash, zip, Open with, shortcuts, safe saves and backups | A day's notes can be written, zipped, trashed and put back, and pulling the battery loses at most a few seconds |
-| **3. Arcade** | `run` and the way back, shelves with one icon file, 3DS titles, DS games, homebrew and the emulators you have, the switch in Settings for starting at power-on | One of each starts, and homebrew ends back on its shelf |
-| **4. Theater** | The shelf with shows, films and 3D films, and the player from TEST 2 as the first big program | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
+| **3. Arcade** | `run` and the way back, shelves with one icon file, 3DS titles, DS games, homebrew and the emulators you have, the switch in Settings for starting at power-on | One of each starts, and homebrew ends back in the desktop |
+| **4. Theater** | The shelf with shows, films and 3D films, the player from TEST 2 as the first big program, and the windows coming back after it | A 22-minute episode plays to the end, then the next one starts, with no broken sound |
 | **4b. Built-in consoles** | NES, then Game Boy and Color, each a program of its own, with saves and moments | An evening of one game, lid shut and opened, with the save still there |
 | **4c. The move** | If 1H passed, and only on Mason's word: the desktop in the HOME Menu's place, as a second file from the same code. The paused game's sign, closing and going back | A week of normal use without a crash, and the way back tried once more |
 | **5. PopPol** | Actions, follow-ups, his memory, tips, hand-written stories, Wikipedia, then search with a key. Pages show as text in his window until Web is there | "find my notes about the XL", "zip them", "put the old one in the Trash" works |
